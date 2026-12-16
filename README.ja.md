@@ -10,13 +10,19 @@
 
 ---
 
+## 最初の動作確認
+
+1. 初期設定を終えたら、ペアリング済みのボードの電源を入れます。MuseDiveで「準備して待機する」→「画面全体を共有」を選びます。
+2. 「指示を待っています」と表示されたら、iPhoneの「設定」のトップ画面を開きます。接続済みのMuseから「バッテリー画面を開いて。設定は変えないで」と頼みます。
+3. カーソルが「バッテリー」を選び、画面が切り替わったら成功です。確認後はMuseDiveに戻り「停止」を押します。通話を切っただけでは操作の待機が続くことがあります。
+
 ## 仕組み
 
 ![MuseDive for iPhone の構成](docs/architecture.svg)
 
-1. **① 見る：** iPhone 上のアプリが **Muse ガジェット（Pure Swift `Noise_XX_25519_AESGCM_SHA256`）** として直接 Wi-Fi／5G 経由であなたの Muse VM に暗号化接続します。AI から呼ばれた瞬間だけ、`ScreenCaptureKit` から最新フレーム 1 枚（JPEG）＋ Vision OCR 座標を取り出して返します（動画の保存・常時配信は一切しません）。
-2. **② 決める：** AI エージェント（Muse など）が画像と文字座標を見て、次に押す `(x, y)` 座標や入力したい日本語・絵文字を決めてコマンドを送ります。
-3. **③ 触る：** アプリが BLE 経由で外付け Bluetooth マウス＆キーボード（Cardputer ADV などの ESP32-S3）へ命令を送り、iPhone が物理入力として任意のアプリを操作します。**Cardputer 側には画面データも AI 情報も一切通りません。**
+1. **見る**　 iPhone 上のアプリが **Muse ガジェット（Pure Swift `Noise_XX_25519_AESGCM_SHA256`）** として直接 Wi-Fi／5G 経由であなたの Muse VM に暗号化接続します。AI から呼ばれた瞬間だけ、`ScreenCaptureKit` から最新フレーム 1 枚（JPEG）＋ Vision OCR 座標を取り出して返します（動画の保存・常時配信は一切しません）。
+2. **決める**　 AI エージェント（Muse など）が画像と文字座標を見て、次に押す `(x, y)` 座標や入力したい日本語・絵文字を決めてコマンドを送ります。
+3. **触る**　 アプリが BLE 経由で外付け Bluetooth マウス＆キーボード（Cardputer ADV などの ESP32-S3）へ命令を送り、iPhone が物理入力として任意のアプリを操作します。**Cardputer 側には画面データも AI 情報も一切通りません。**
 
 > **実機確認済み（iPhone 14 / iOS 27.2.1）：**
 > - Muse 本番環境への Noise XX 直接接続・ツール登録（`phone.screen`, `camera.capture`, `phone.tap`, `phone.type`, `phone.swipe`, `phone.open`, `phone.key`, `phone.home`, `phone.back`, `phone.run`, `device.health`）

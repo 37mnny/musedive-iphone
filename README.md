@@ -2,7 +2,7 @@
 
 **Tell Muse what you want to do. Watch it open apps, tap, swipe and type on your iPhone.**
 
-[Get started](#get-started) · [Flash an ESP32](https://notef-neighbor.github.io/musedive-iphone/) · [日本語ガイド](README.ja.md) · [Agent tools](docs/API-REFERENCE.md)
+[Get started](#get-started) · [Troubleshooting](#troubleshooting) · [Flash an ESP32](https://notef-neighbor.github.io/musedive-iphone/) · [日本語ガイド](README.ja.md) · [Agent tools](docs/API-REFERENCE.md)
 
 ![Concept demo showing the AssistiveTouch button, Muse listening and the cursor moving across the Home Screen to open a ride app](docs/musedive.gif)
 
@@ -12,7 +12,9 @@ MuseDive connects your iPhone to your own Muse agent. A nearby ESP32 acts as a B
 
 ## Try a first task
 
-After setup, open the main Settings screen and ask Muse to **“Show me the Battery screen.”** Watch the pointer move to Battery and select it. This gives you a way to check the connection without changing a setting.
+1. Power on the paired board. In MuseDive, tap **Prepare and wait** → **Share Entire Screen**. Keep your iPhone unlocked and in portrait orientation.
+2. When you see **Waiting for instructions**, open the main Settings screen. From a connected Muse client, ask **“Show me the Battery screen. Leave all settings unchanged.”**
+3. Watch the pointer select **Battery**. Check that the Battery page opens, then return to MuseDive and tap **Stop**.
 
 The project has tested Settings, Notes, the App Store, Japanese text and emoji input on an iPhone 14 running iOS 27.2.1. App layouts, permissions and the language of your phone can affect results.
 
@@ -53,6 +55,15 @@ The project has tested Settings, Notes, the App Store, Japanese text and emoji i
    ```
 
 4. **Finish setup on iPhone.** Follow the in-app checklist. Enable AssistiveTouch, prepare the board and approve full-screen sharing when prompted. For voice control, assign the Muse shortcut to Settings → Accessibility → Touch → AssistiveTouch → Single-Tap.
+
+## Troubleshooting
+
+| Where it stops | What to check |
+| --- | --- |
+| The Muse app cannot find `MG-mac` | Keep the pairing helper running on the Mac. Enable **Allow community devices** in the Muse app. If the connection drops immediately, try adding the Mac from Muse on another phone. |
+| MuseDive is waiting for the board | Check the board’s power and Bluetooth connection to the iPhone. Pairing the board and linking your Muse account are separate steps. |
+| Muse reports “iPhone not ready” | Return to MuseDive, tap **Prepare and wait**, and choose **Share Entire Screen**. Wait for the ready message before retrying. |
+| The pointer works but voice does not | Finish any ongoing Muse call before running the in-app call check. The check can disconnect a call on another device. If it returns HTTP 404, see [SDK issue #310](https://github.com/facebookincubator/muse-gadget-sdk/issues/310). |
 
 ## What your agent can see and do
 
