@@ -1,0 +1,154 @@
+name: MuseDive HID firmware
+
+# Builds and tests on every run. Only a push to main (or a manual run on main) publishes the installer page to
+# GitHub Pages; that one job alone gets write access to Pages. No secrets are used.
+# Pushes to main only (a pull request's branch runs once, as the pull request; a tag never). LICENSE and NOTICE are
+# here because the installer site checks Firmware/musedive-hid/LICENSES/ against them.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Firmware/musedive-hid/**"
+      - ".github/workflows/firmware.yml"
+      - "LICENSE"
+      - "NOTICE"
+  pull_request:
+    paths:
+      - "Firmware/musedive-hid/**"
+      - ".github/workflows/firmware.yml"
+      - "LICENSE"
+      - "NOTICE"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    name: Host tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Firmware/musedive-hid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Firmware logic (enrolment, status line)
+        run: ./host-tests/run.sh
+
+      - name: Installer page
+        run: node --test web/tests/*.test.mjs
+
+      - name: Installer manifest and site
+        run: python3 -m unittest discover -s web/tests -p 'test_*.py'
+
+      - name: Vendored ESP Web Tools still match npm
+        run: python3 -I web/vendor/fetch_esp_web_tools.py "$(jq -r .version web/vendor/esp-web-tools/SOURCE.json)" --check
+
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32s3, esp32c3, esp32c6, esp32]
+    # A tag can be pushed again; the digest is the v6.0.3 image these builds were checked with.
+    container:
+      image: espressif/idf:v6.0.3@sha256:54278f2c01e6e759502e2f04c9103589c17528923426f4d63193490c7a08f555
+    defaults:
+      run:
+        shell: bash
+        working-directory: Firmware/musedive-hid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The job container starts without the image's entrypoint, so ESP-IDF is not exported yet.
+      # MUSEDIVE_COMMIT puts the commit into the version ("0.1.0+g<sha>"), so the installer tells builds apart.
+      - name: Build (and the licence guard)
+        env:
+          TARGET: ${{ matrix.target }}
+          MUSEDIVE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          . "$IDF_PATH/export.sh" > /dev/null
+          ./build.sh "$TARGET"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: musedive-hid-${{ matrix.target }}
+          path: |
+            Firmware/musedive-hid/build-${{ matrix.target }}/flasher_args.json
+            Firmware/musedive-hid/build-${{ matrix.target }}/bootloader/bootloader.bin
+            Firmware/musedive-hid/build-${{ matrix.target }}/partition_table/partition-table.bin
+            Firmware/musedive-hid/build-${{ matrix.target }}/musedive-hid.bin
+            Firmware/musedive-hid/build-${{ matrix.target }}/musedive-hid.map
+            Firmware/musedive-hid/build-${{ matrix.target }}/musedive-hid-${{ matrix.target }}-full.bin
+          if-no-files-found: error
+          retention-days: 14
+
+  installer:
+    name: Installer site
+    needs: [host-tests, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Each artifact lands in builds/<its name>/, laid out as flasher_args.json expects.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: musedive-hid-esp32*
+          path: builds
+
+      - name: Assemble the installer site
+        env:
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -I Firmware/musedive-hid/web/assemble_site.py site \
+            builds/musedive-hid-esp32s3 builds/musedive-hid-esp32c3 builds/musedive-hid-esp32c6 builds/musedive-hid-esp32 \
+            --source "$SOURCE" --commit "$COMMIT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: musedive-hid-installer
+          path: site/
+          if-no-files-found: error
+          retention-days: 14
+
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/
+
+  deploy:
+    name: Publish the installer page
+    # Pages on a private repository needs a paid plan, so only the public repository publishes.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    needs: installer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

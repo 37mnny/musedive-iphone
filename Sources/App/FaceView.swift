@@ -120,7 +120,7 @@ struct DisplayStrip: View {
     }
 
     private var legend: some View {
-        Text(expiry.map { "until \($0)" } ?? "muse").foregroundStyle(.white.opacity(0.75))
+        Text(verbatim: expiry.map { "until \($0)" } ?? "muse").foregroundStyle(.white.opacity(0.75))
     }
 
     private var meter: some View {

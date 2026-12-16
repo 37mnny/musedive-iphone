@@ -38,7 +38,7 @@ extension PilotSession {
         // Allow 1.2 s to settle. Abandon stale input after 4 s even if BLE resumes.
         func pending() -> Bool { inactive && pickerPoint == point && screen.awaitingSelection && !screen.isSharing && clock.now - began < 4 }
         for _ in 0..<12 {
-            guard pending(), !Task.isCancelled else { IntentTrace.note("picker refused"); return "途中で画面が変わりました" }
+            guard pending(), !Task.isCancelled else { IntentTrace.note("picker refused"); return String(localized: "The screen changed on the way") }
             await clock.sleep(0.1)
         }
         let sent = await talker.withStartupInput { await self.stroke(point, while: pending, finish: "click") }
@@ -51,7 +51,7 @@ extension PilotSession {
            ShareStartup.clickMissed(awaiting: screen.awaitingSelection, choosing: screen.choosing, sharing: screen.isSharing) {
             ShareStartup.Layout.current?.forget()
         }
-        return sent ? "共有が始まった合図がありません" : "Cardputer で押せませんでした"
+        return sent ? String(localized: "No sign that sharing started") : String(localized: "The board could not press it")
     }
 
     func closeDisplaySheet(manualLayout: ShareStartup.Layout?) async {

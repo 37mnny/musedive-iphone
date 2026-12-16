@@ -1,0 +1,31 @@
+menu "MuseDive board"
+
+    config MUSEDIVE_BOARD_ID
+        string "Board id the status reports (\"board\")"
+        default IDF_TARGET
+        help
+            Shown by the MuseDive app next to the board's name. At most 24 characters, no quotes.
+            sdkconfig.defaults.<chip> sets the chip; a board overlay in boards/ sets the board.
+
+    config MUSEDIVE_BUTTON_GPIO
+        int "Button GPIO (active low): let go after 3-10 s to add a phone, after 10-20 s to forget all; -1 for none"
+        range -1 48
+        default -1
+        help
+            The chip's BOOT button: GPIO0 on ESP32 and ESP32-S3, GPIO9 on ESP32-C3 and ESP32-C6
+            (set in sdkconfig.defaults.<chip>).
+
+    config MUSEDIVE_LED_GPIO
+        int "Status LED GPIO; -1 for none"
+        range -1 48
+        default -1
+        help
+            Slow blink: waiting for a phone. On: the MuseDive app is linked. Fast blink: the window
+            for a new phone is open.
+
+    config MUSEDIVE_LED_ACTIVE_LOW
+        bool "The LED lights when its pin is low"
+        depends on MUSEDIVE_LED_GPIO != -1
+        default n
+
+endmenu

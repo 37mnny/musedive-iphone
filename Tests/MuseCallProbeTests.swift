@@ -57,18 +57,22 @@ expectEqual(oversized.read(Data(repeating: 32, count: 32769), end: false), .othe
 expectEqual(oversized.read(bytes(ready + "\n" + failure), end: true), .error("session_dead"))
 expectEqual(Probe.readySeconds, 35)
 expectEqual(Probe.Verdict.reset(7).trace, "code=reset_7")
-expectEqual(Probe.Verdict.reset(7).text, "Muse が通話を断りました（reset_7）。")
+expectEqual(Probe.Verdict.reset(7).text, "Muse turned the call down (reset_7).")
 expectEqual(Probe.Verdict.failed("session_dead").trace, "status=2xx code=session_dead")
-expectEqual(Probe.Verdict.unconfirmed.text, "受付は通りましたが、通話が始まるかは確かめられませんでした。")
+expectEqual(Probe.Verdict.unconfirmed.text, "The request went through, but whether the call starts could not be confirmed.")
+expectEqual(Catalog.japanese(Probe.Verdict.unconfirmed.text), "受付は通りましたが、通話が始まるかは確かめられませんでした。")
+expectEqual(Probe.Verdict.failed("session_dead").text, "The request went through, but the call did not start (session_dead).")
 expectEqual(Probe.Verdict.noAnswer.trace, "code=no_answer")
 expectEqual(Probe.Verdict.cannotConnect("connection").trace, "code=connection")
-expect(Probe.Verdict.needsWaitOnce.text.contains("「つながるか確かめる」"))
+// The button it names is the one on the same screen.
+expect(Probe.Verdict.needsWaitOnce.text.contains("“Check the connection”"))
+expect(Catalog.japanese(Probe.Verdict.needsWaitOnce.text)?.contains("「\(Catalog.japanese("Check the connection") ?? "-")」") == true)
 let verdicts: [Probe.Verdict] = [.available(endAcknowledged: true), .available(endAcknowledged: false),
     .reset(7), .failed(id), .failed(nil), .unconfirmed, .noAnswer, .needsWaitOnce, .notPaired, .cannotConnect(id), .notDeployed(code: id),
     .verdict(status: 500, body: bytes(#"{"code":"call_id=\#(id)"}"#))]
 for verdict in verdicts {
     expect(!verdict.trace.contains("call_id") && !verdict.trace.contains(id))
     expect(verdict.trace.utf8.allSatisfy { (32...126).contains($0) })
-    expect(!verdict.text.contains("完了"))
+    expect(!verdict.text.contains("Done"))
 }
 finish("MuseCallProbeTests")

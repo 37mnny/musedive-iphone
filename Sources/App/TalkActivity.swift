@@ -39,7 +39,7 @@ final class TalkActivity {
                     if status != .active { self?.onLoss?(); break }
                 }
             }
-            if !active { end("開始できませんでした"); return false }
+            if !active { end(String(localized: "Could not start")); return false }
             return true
         } catch {
             Logger().error("Talk Live Activity request failed: \(error.localizedDescription, privacy: .private)")
@@ -70,7 +70,7 @@ final class TalkActivity {
     func report(_ title: String, _ line: String) {
         guard UIApplication.shared.applicationState != .active else { return }
         publish(State(phase: title, line: line, symbol: "exclamationmark.triangle.fill", meter: nil),
-                banner: AlertConfiguration(title: "\(title)", body: "\(line)", sound: .default))
+                banner: AlertConfiguration(title: Self.shown(title), body: Self.shown(line), sound: .default))
     }
 
     func preparationHint(_ text: String) {
@@ -90,7 +90,7 @@ final class TalkActivity {
     private func publish(alert: Bool) {
         let state = State(phase: phase.title, line: phase.hint, symbol: phase.symbol,
                           meter: phase == .listening ? lastMeter : nil, talkPhase: phase)
-        publish(state, banner: alert ? AlertConfiguration(title: "\(phase.title)", body: "\(phase.hint)", sound: .default) : nil)
+        publish(state, banner: alert ? AlertConfiguration(title: Self.shown(phase.title), body: Self.shown(phase.hint), sound: .default) : nil)
     }
 
     private func publish(_ state: State, banner: AlertConfiguration?) {
@@ -103,13 +103,16 @@ final class TalkActivity {
         }
     }
 
+    /// Text already in the reader's language (or Muse's own words), handed on as it is.
+    private static func shown(_ text: String) -> LocalizedStringResource { LocalizedStringResource(stringLiteral: text) }
+
     func result(ok: Bool, sound: Bool, ending: Bool, reply: String?) {
         let text = FinishNotice.text(ok: ok, reply: reply)
         let mark = ok ? "checkmark.circle.fill" : "xmark.circle.fill"
         let state = State(phase: text.title, line: text.body,
                           symbol: FinishNotice.message(reply) == nil ? mark : "text.bubble.fill", meter: nil)
         // ActivityKit requires an AlertSound even for a visual-only alert.
-        publish(state, banner: AlertConfiguration(title: "\(text.title)", body: "\(text.body)",
+        publish(state, banner: AlertConfiguration(title: Self.shown(text.title), body: Self.shown(text.body),
                                                   sound: sound ? .default : .named("FinishSilent.wav")))
         let until = ContinuousClock.now + .seconds(FinishNotice.bannerSeconds)
         recentResult = ending ? nil : (state, until)

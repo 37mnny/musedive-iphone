@@ -1,3 +1,5 @@
+import Foundation
+
 enum FinishNotice {
     static let identifier = "advpilot.work.finished"
     static let thread = "advpilot.work"
@@ -14,7 +16,7 @@ enum FinishNotice {
     /// password stops a download whose last tap still worked) is in its words, not in the last command's result.
     static func text(ok: Bool, reply: String? = nil) -> (title: String, body: String) {
         if let message = message(reply) { return ("Muse", message) }
-        return (AgentFace.resultCaption(ok: ok), ok ? "Muse の操作がおわりました" : "Muse の操作が止まりました")
+        return (AgentFace.resultCaption(ok: ok), ok ? String(localized: "Muse has finished") : String(localized: "Muse's operation stopped"))
     }
 
     // 140: about four lines of a notification banner; the Live Activity shows what fits.

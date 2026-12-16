@@ -23,6 +23,11 @@ Copyright (c) Meta Platforms, Inc. and affiliates. ライセンスの本文は [
 | `Firmware/advpilot-fw/partitions_muse_tts.csv` | `esp32/partitions_muse.csv` を変更した物（元のヘッダーと変更点の説明を残している） |
 | `Firmware/advpilot-fw/patches/` | SDK の Apache-2.0 のファイル（`esp32/components/muse/` の一部）を変更するパッチ |
 | `Firmware/advpilot-fw/components/advpilot_bridge/advp_ble.c` | GATT と HID のサービスの組み立てを `esp32/components/muse_gadget_ble/mg_hogp.c` に倣った |
+| `Firmware/musedive-hid/components/advp_core/advp_ble.c`、`advp_gatt.c` | 上と同じく `esp32/components/muse_gadget_ble/mg_hogp.c` に倣った（advpilot-fw から切り出した物） |
+| `Firmware/musedive-hid/main/musedive_host.c` | ペアリングのし直し（`BLE_GAP_EVENT_REPEAT_PAIRING`）の受け方を `esp32/components/muse_gadget_ble/mg_hogp.c` に倣った |
+| `Firmware/musedive-hid/components/advp_core/advp_trust.c` | ペアリング情報の保存先がいっぱいの時の扱い（相手のアドレスの記録はあきらめてボンディングを残す所）を `esp32/components/muse_gadget_ble/mg_hogp.c` に倣った |
+| `Firmware/musedive-hid/main/musedive_console.c` | 行の形式（`>word` / `@word 答え`）と USB-Serial-JTAG の始め方を `esp32/main/sdk_token_console.c` に倣った |
+| `Firmware/musedive-hid/web/` の `index.html`・`page.js`・`flasher-core.js`・`flasher-hooks.js`・`version-read.js`・`i18n.js`・`strings.js`・`make_manifest.py`・`stamp_modules.py`・`vendor/fetch_esp_web_tools.py`・`tests/` の一部 | `web-flasher/` のファイルを写して変更した（`strings.js` は `i18n.js` から分けた物。元のヘッダーと変更点の 1 行を残している） |
 
 ### ESP32 iPhone Agent（Henry Yuan、MIT License）
 
@@ -57,6 +62,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+### ESP Web Tools（ESPHome、Apache-2.0）と esptool のフラッシャースタブ（Espressif、GPL-2.0-or-later）
+
+`Firmware/musedive-hid/web/vendor/esp-web-tools/` は npm の `esp-web-tools@10.4.0` の `dist/web/` を変更せずに入れた物
+（取り方とハッシュは同じフォルダの `README.md` と `SOURCE.json`）。中の `stub_flasher_*.js` は
+[esptool-legacy-flasher-stub](https://github.com/espressif/esptool-legacy-flasher-stub) のフラッシャースタブで、
+書き込みの間だけ基板の RAM で動く（ファームには入らない）。esptool-js の README は esptool v4.6.1 の物と書いているが、
+実際は違う。チップごとに同じ物が入っているリリース（ESP32・S3・C3・C6 などは v1.3.0）と、そのソースへのリンクは
+同じフォルダの `THIRD_PARTY_LICENSES.md`（2026-12-16 にリリースの添付ファイルと照らした）。ライセンスの本文は同じフォルダの
+`LICENSE`・`LICENSE-GPL-2.0`・`THIRD_PARTY_LICENSES.md`。
+
+### TinyUSB（hathach、MIT License）
+
+`Firmware/musedive-hid/components/advp_core/advp_gatt.c` と `Firmware/advpilot-fw/components/advpilot_bridge/` の
+HID レポートの並び（マウス・キーボード・コンシューマー）は TinyUSB の `hid_device.h` の型に倣った。
+本文は [Firmware/musedive-hid/LICENSES/TinyUSB-MIT.txt](Firmware/musedive-hid/LICENSES/TinyUSB-MIT.txt)。
+
 ## ビルドの時に取ってくる物（リポジトリには入っていない）
 
 | 物 | ライセンス | 注意 |
@@ -64,10 +85,16 @@ SOFTWARE.
 | [sanoTTS-jp](https://github.com/ayutaz/sanoTTS-jp) v1.2.0（`Firmware/advpilot-fw/fetch-sanotts.sh`） | コードは MIT。漢字の読みに使う `csrc/openjtalk/` は修正 BSD（Nagoya Institute of Technology）。重みは `LICENSE-MODEL.md`。辞書（`k1-dict-*.bin`）は NAIST-JDIC / UniDic 由来の BSD（`NOTICE-dictionary.txt`） | このファームは漢字の読みを有効にしてビルドするので Open JTalk のコードが入る。ファームを人に配る時は `NOTICE.txt`（`LICENSE-MODEL.md` の (A)）・用途の禁止事項・`LICENSE-APACHE-2.0.txt`・`NOTICE-openjtalk.txt`・`NOTICE-dictionary.txt` を一緒に付ける |
 | Muse Gadget SDK の `esp32/avatar/muse_pixel.c`（commit `6a1630e`、`Scripts/fetch-muse-pixel.sh`） | SDK の README の条件 | アプリの標準アバターの描画。変更せずに使う |
 | ESP-IDF と `espressif/esp_new_jpeg` | Apache-2.0、ESPRESSIF MIT | `esp_new_jpeg` は Espressif の製品でだけ使える |
+| ESP-IDF v6.0.3 の部品（`Firmware/musedive-hid/` のファーム） | Apache-2.0 と、NimBLE・TinyCrypt・FreeRTOS・picolibc・TLSF・Xtensa HAL の BSD・MIT などの条件 | ファームに入る物の一覧と本文は [Firmware/musedive-hid/LICENSES/](Firmware/musedive-hid/LICENSES/README.md) |
 | Muse Gadget SDK のファーム一式（`build-stackchan.sh`） | Apache-2.0 と、SDK の README にある例外 | SDK の Jollybot アバターは Apache-2.0 の対象外 |
 
-## ファームのバイナリを配らない理由
+## ファームのバイナリを配るかどうか
 
-ビルドしたファーム（`.bin`）には、上の表の条件の違う物がまとめて入ります。特に、SDK の Jollybot アバターは
-Apache-2.0 の対象外です。また、本体のフラッシュのバックアップには SDK トークン・Wi-Fi の資格情報・BLE の鍵が入ります。
-そのため、このリポジトリでも GitHub Releases でも `.bin` を配りません。使う人が各自でソースからビルドしてください。
+- **`Firmware/musedive-hid/` のファーム（`.bin`）は配ってよい。** 中身はこのリポジトリのコードと ESP-IDF の部品だけで、
+  どれも Apache-2.0・BSD・MIT などの、表記を付ければ配ってよい条件です。配る時は [Firmware/musedive-hid/LICENSES/](Firmware/musedive-hid/LICENSES/README.md)
+  を一緒に付けます。`build.sh` は、アバター・sanoTTS・`esp_new_jpeg`・Muse SDK の実行部分がリンクされていないことを
+  ビルドのたびに確かめ、入っていればビルドを失敗させます。書き込み用のページ（`Firmware/musedive-hid/web/`）を置く時は、
+  ページに載せているライセンスの本文とソースへのリンクもそのまま置きます。
+- **`Firmware/advpilot-fw/`（Muse・スタックチャン版）のファームは配りません。** 上の表の条件の違う物がまとめて入るためです。
+  特に、SDK の Jollybot アバターは Apache-2.0 の対象外です。使う人が各自でソースからビルドしてください。
+- **本体のフラッシュのバックアップは、どちらのファームでも配りません。** SDK トークン・Wi-Fi の資格情報・BLE の鍵が入ります。

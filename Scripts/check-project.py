@@ -37,3 +37,44 @@ assert project.count('ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;') == 2
 assert 'EXCLUDED_SOURCE_FILE_NAMES' not in project
 assert (root/'Sources/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png').exists()
 print('App permissions, synchronized sources, Core imports and scheme: PASS')
+# English is the source language and Japanese is kept: every string in every catalog has a Japanese translation with the
+# same placeholders. Each extension is its own bundle, so it carries its own catalog.
+import json
+spec = re.compile(r'%(?:\d+\$)?(@|lld|ld|d|lf|f)')
+catalogs = {'Sources/App/Localizable.xcstrings', 'Sources/App/InfoPlist.xcstrings', 'Sources/App/AppShortcuts.xcstrings',
+            'WidgetExtension/Localizable.xcstrings', 'KeyboardExtension/Localizable.xcstrings'}
+assert {str(p.relative_to(root)) for p in root.glob('**/*.xcstrings') if 'build' not in p.parts} == catalogs
+for path in catalogs:
+    catalog = json.loads((root/path).read_text())
+    assert catalog['sourceLanguage'] == 'en', path
+    for key, entry in catalog['strings'].items():
+        ja = entry.get('localizations', {}).get('ja', {}).get('stringUnit', {}).get('value', '')
+        assert ja.strip(), f'{path}: no Japanese for {key!r}'
+        assert sorted(spec.findall(key)) == sorted(spec.findall(ja)), f'{path}: placeholders differ for {key!r}'
+        assert '完了' not in ja, f'{path}: {key!r}'  # the owner's rule: 「完了」 never appears in the UI
+for plist in ['Config/Info.plist', 'WidgetExtension/Info.plist', 'KeyboardExtension/Info.plist']:
+    assert plistlib.loads((root/plist).read_bytes())['CFBundleDevelopmentRegion'] == 'en', plist
+def entry(object_id):
+    return re.search(r'%s = \{[^}]*\}' % object_id, project).group(0)
+for target, folder in [('AgentFlickKeyboard', 'KeyboardExtension'), ('AdvPilotWidgets', 'WidgetExtension')]:
+    group = re.search(r'\{isa = PBXGroup; path = %s; children = \(([^)]*)\)' % folder, project).group(1)
+    refs = [f for f in re.findall(r'[0-9A-F]{24}', group) if 'path = Localizable.xcstrings;' in entry(f)]
+    assert len(refs) == 1, folder
+    build = re.search(r'([0-9A-F]{24}) = \{isa = PBXBuildFile; fileRef = %s; \};' % refs[0], project).group(1)
+    phases = re.search(r'buildPhases = \(([^)]*)\);[^}]*name = %s;' % target, project).group(1)
+    assert any('PBXResourcesBuildPhase' in entry(p) and build in entry(p) for p in re.findall(r'[0-9A-F]{24}', phases)), target
+info = plistlib.loads((root/'Config/Info.plist').read_bytes())
+usage = {k for k in info if k.endswith('UsageDescription')}
+assert usage == set(json.loads((root/'Sources/App/InfoPlist.xcstrings').read_text())['strings']), usage
+assert all(info[k].isascii() for k in usage), 'usage descriptions are the English source'
+# The library shortcut made from the talk App Shortcut is named after its first phrase; the setup looks for it by name.
+intent = (root/'Sources/App/TalkIntent.swift').read_text()
+assert re.search(r'phrases: \["Talk to \\\(\.applicationName\)"', intent)
+phrases = json.loads((root/'Sources/App/AppShortcuts.xcstrings').read_text())['strings']
+assert phrases['Talk to ${applicationName}']['localizations']['ja']['stringUnit']['value'] == '${applicationName}に話しかける'
+tasks = (root/'Sources/Core/SetupScript+Tasks.swift').read_text()
+assert 'AppName.display + "に話しかける"' in tasks and '"Talk to " + AppName.display' in tasks
+# Made by hand from the action, it is named after the intent's title instead.
+assert 'static let title: LocalizedStringResource = "Talk to Muse"' in intent and '"Museに話しかける", "Talk to Muse"' in tasks
+assert json.loads((root/'Sources/App/Localizable.xcstrings').read_text())['strings']['Talk to Muse']['localizations']['ja']['stringUnit']['value'].replace(' ', '') == 'Museに話しかける'
+print('String Catalogs: English source, Japanese for every string: PASS')

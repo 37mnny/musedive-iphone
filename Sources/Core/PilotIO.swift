@@ -66,7 +66,7 @@ protocol PilotClock: AnyObject {
     func sleep(_ seconds: Double) async
 }
 
-/// The Cardputer: one text command at a time, answered or thrown.
+/// The ESP32 board: one text command at a time, answered or thrown.
 @MainActor
 protocol PilotHands: AnyObject {
     func send(_ command: String) async throws
@@ -85,6 +85,19 @@ protocol PilotEyes: AnyObject {
     /// A reading of the screen at rest: either no new frame for `quiet` seconds, or two readings in a row, both taken
     /// after the call, that agree. On `timeout` the latest reading is returned as it is; nil when there is none.
     func settled(quiet: Double, timeout: Double) async -> ScreenReading?
+    /// The average colour of a part (screen fractions, origin top-left) of a frame captured after `stamp`; nil when
+    /// none arrives within `timeout` or the capture cannot measure colour. Reads the state of a switch.
+    func colour(in rect: CGRect, newerThan stamp: Double, timeout: Double) async -> ScreenColour?
+}
+
+extension PilotEyes {
+    /// A capture that measures no colour: every switch is unreadable, and a setup step that needs one stops.
+    func colour(in rect: CGRect, newerThan stamp: Double, timeout: Double) async -> ScreenColour? { nil }
+}
+
+/// Average red, green and blue, each 0...1.
+struct ScreenColour: Sendable, Equatable {
+    let red: Double, green: Double, blue: Double
 }
 
 enum ScreenText {

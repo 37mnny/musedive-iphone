@@ -15,7 +15,13 @@
 | `FaceView.swift` | MuseDisplay の共有時計と画像、ホーム・会話の表示帯、設定用の静止画と下端の予約領域 |
 | `HomeStage.swift` | ホームの状態表示と操作 |
 | `SetupWatcher.swift` | 許可・接続・ショートカット使用状況を確認。AssistiveTouch は iOS の状態とポインタの確認記録を併用。記録は AssistiveTouch の切り替えの通知で消し、ポインタが見えなかった時に外す |
-| `SetupView.swift` | はじめの設定の6項目 |
+| `SetupView.swift` | はじめの設定の6項目（ボード → AssistiveTouch → Muse → 許可 → 丸ボタン → キーボード）。自分での設定の実行中は、その進み具合だけを出す |
+| `SelfSetupViews.swift` | 「MuseDive にまかせる」の説明・ボタン・前回の結果と手でする手順、実行中の画面（動くものを置かない。ショートカットのボタンは実行がこれを押すので、画面に 1 つだけ） |
+| `SetupManualSteps.swift` | 設定の作業を手でする手順と作業名 |
+| `PilotSession+Setup.swift` | 「MuseDive にまかせる」: 準備（ボード・共有・ポインタ）の後、1 回の実行の中で作業を順に行い、MuseDive に戻る。わざと MuseDive に戻っても止めない。作業ごとの結果を画面と IntentTrace（名前と番号だけ）に残す |
+| `Localizable.xcstrings` | 文字列カタログ（元は英語、日本語訳つき）。画面・知らせ・ライブアクティビティ・Intent の題の文と、Core・Device の画面向けの文（Core のテストはカタログなしで動くので英語を返す）。Muse に送る文と記録用の文は英語のまま入れない |
+| `InfoPlist.xcstrings` | `Config/Info.plist` の許可の説明（Bluetooth・マイク・画面の共有）の日本語訳 |
+| `AppShortcuts.xcstrings` | 「話しかける」の App Shortcut の言い回しの日本語訳。最初の言い回し（Talk to / に話しかける）がショートカット App で作るショートカットの名前になり、自分での設定はその名前で探す（`SetupLabels.talkShortcutNames`。＋からアクションで作った時はインテントの題「Talk to Muse」/「Muse に話しかける」になり、それも探す） |
 | `DetailsView.swift` | くわしく。状態・診断・待ち方・履歴 |
 | `MuseLinkView.swift` | Muse の連携情報の取り込み・解除確認と、通話の利用可否の確認 |
 | `PlanEditorView.swift` | 手順の入力・検査と実行 |
@@ -27,7 +33,7 @@
 | `ShareLayout.swift` | 機種・OS ビルド・画面寸法と倍率・言語・文字サイズ・太字を取得し、手動許可後に得た位置を表示条件ごとに保存し、その位置で押して共有が始まらなければ消す。直接計測・組み込みの位置を優先。Debug の計測時は UI テストの 2 回の起動を UUID と表示条件で結び付ける |
 | `PilotSession+ShareStartup.swift` | 共有停止中の丸ボタンで、調整・接続・シート遷移・登録位置を確認して一度だけ許可を押す。共有開始後は端末内で停止ボタンを読んでシートを閉じる。手動許可時は移動前後の異なるフレームで位置を照合する。元のアプリへは戻らず、MuseDive の画面のまま聞き取る |
 | `PilotSession.swift` | 共有停止中の丸ボタンでは接続と必要なポインタ調整を共有確認より先に行う。位置合わせ・クリックテストの成功を AssistiveTouch がオンの証拠として残し、ポインタ非検出・クリック不達で取り消す。phone. 以外の Muse の呼び出し（状態確認を除く）は、直前の返答を「まだ作業中」として扱わせる。手動操作が必要な理由を会話画面とライブアクティビティに表示。待機中の HID 切断では共有を残し、入力は再接続まで止める。実行に進んだ Muse の `phone.*` の開始と結果を `WorkSignal` に渡す |
-| `PilotSession+Pointer.swift` | Cardputer のマウスが画面に出ているか（AssistiveTouch がオフだとポインタが出ない）を、動かす前後の画面の変化で確かめる。判定できない場合は記録を変えず調整へ進む。ポインタ確認で見えなかった時だけ記録を外し、見えた記録は位置合わせ・クリックテスト・Muse の操作中の追跡で残す（iOS がオフと報告している時だけ） |
+| `PilotSession+Pointer.swift` | ボードのマウスが画面に出ているか（AssistiveTouch がオフだとポインタが出ない）を、動かす前後の画面の変化で確かめる。判定できない場合は記録を変えず調整へ進む。ポインタ確認で見えなかった時だけ記録を外し、見えた記録は位置合わせ・クリックテスト・Muse の操作中の追跡で残す（iOS がオフと報告している時だけ） |
 | `PointerCalibrator.swift` | 自分の画面に覆いを出し、クリックの着地点からポインタの動きを測る |
 | `MainView.swift` | メイン画面。AssistiveTouch の状態変更時はポインタの記録を消す。画面の読み取り中は設定の反映を待つ。「準備して待機する」「アバターを出す」の開始前に通知許可の確認を待つ。操作結果のトースト（`FinishToast`）を会話画面より手前の上端に重ね、画面操作中・自動準備中・録音準備中・録音中は隠す |
 | `ClickTestView.swift` | クリックテスト（赤い領域を押し、共有した画面でも赤→緑を確かめる） |

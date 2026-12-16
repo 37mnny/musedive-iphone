@@ -7,7 +7,7 @@
 	<key>AdvPilotBridgeOrigin</key>
 	<string>$(ADVPILOT_BRIDGE_ORIGIN)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>ja</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>MuseDive</string>
 	<key>CFBundleExecutable</key>
@@ -25,17 +25,17 @@
 	<key>CFBundleVersion</key>
 	<string>7</string>
 	<key>INAlternativeAppNames</key>
-	<array><dict><key>INAlternativeAppName</key><string>エージェントフリック</string></dict></array>
+	<array><dict><key>INAlternativeAppName</key><string>ミューズダイブ</string></dict></array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>話しかけた声を、つないだ Muse に指示として送ります。声はこの iPhone に保存しません。</string>
+	<string>What you say goes to your connected Muse as an instruction. Your voice is not saved on this iPhone.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>つないだ Cardputer を通して、この iPhone のポインタとキーを動かします。</string>
+	<string>MuseDive moves this iPhone's pointer and types through the connected ESP32 board.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>画面を共有している間、Muse の指示で操作するたびに、画面から読み取った文字を Muse に送ります。求められた時は画面の画像も送ります。送った画像は Muse の側に残ることがあります（最後の 1 枚は Muse の VM にファイルとしても置かれます）。この iPhone に録画は残しません。</string>
+	<string>While the screen is shared, each operation Muse asks for sends Muse the text read from the screen. When Muse asks, a picture of the screen goes too. Pictures sent may stay with Muse (the last one is also kept as a file on Muse's VM). No recording is kept on this iPhone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

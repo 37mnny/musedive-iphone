@@ -12,7 +12,7 @@ enum MuseVoiceOutcome: Equatable {
 extension MuseBridge {
     func voiceTurn(pcm16k: [Int16], onHeard: @escaping @MainActor (String) -> Void,
                    onReply: @escaping @MainActor (String) -> Void) async -> MuseVoiceOutcome {
-        guard let session = activeSession, connected else { return .failed("Muse に接続していません") }
+        guard let session = activeSession, connected else { return .failed(String(localized: "Not connected to Muse")) }
         return await session.voiceTurn(body: MuseVoiceNote.body(nodeId: nodeId, pcm16k: pcm16k),
                                        onHeard: onHeard, onReply: onReply)
     }
@@ -34,7 +34,7 @@ extension ActiveNoiseSession {
     @MainActor
     func voiceTurn(body: Data, onHeard: @escaping @MainActor (String) -> Void,
                    onReply: @escaping @MainActor (String) -> Void) async -> MuseVoiceOutcome {
-        guard let ws, let transport else { return .failed("Muse に接続していません") }
+        guard let ws, let transport else { return .failed(String(localized: "Not connected to Muse")) }
         func headers(accept: String) -> [MuseHeader] {
             [MuseHeader(key: "x-request-id", value: "advpilot-\(UUID().uuidString.lowercased())"),
              MuseHeader(key: "x-app-id", value: "hatch-web"),
@@ -53,7 +53,7 @@ extension ActiveNoiseSession {
             subscription = try transport.encryptHttpRequest(method: "POST", path: "/chat/subscribe", body: Data("{}".utf8),
                                                             headers: headers(accept: "application/x-ndjson"))
         } catch {
-            return .failed("返事の受け取りを始められません")
+            return .failed(String(localized: "Cannot start receiving the reply"))
         }
         let sub = subscription.streamId
         func take(_ data: Data) {
@@ -97,7 +97,7 @@ extension ActiveNoiseSession {
         do {
             for f in subscription.frames { try await ws.send(.data(f)) }
         } catch {
-            return .failed("返事の受け取りを始められません")
+            return .failed(String(localized: "Cannot start receiving the reply"))
         }
 
         // The note, answered with its message id.
@@ -106,7 +106,7 @@ extension ActiveNoiseSession {
             note = try transport.encryptHttpRequest(method: "POST", path: "/chat/stream", body: body,
                                                     headers: headers(accept: "application/json"))
         } catch {
-            return .failed("声を送れません")
+            return .failed(String(localized: "Cannot send your voice"))
         }
         let (status, ackBody): (Int32, Data) = await withCheckedContinuation { cont in
             httpWaiters[note.streamId] = cont
@@ -121,7 +121,7 @@ extension ActiveNoiseSession {
             }
         }
         guard (200..<300).contains(status), let ack = MuseChatAck.parse(ackBody) else {
-            return .failed(status == 0 ? "Muse から応答がありません" : "Muse が受け取りませんでした（\(status)）")
+            return .failed(status == 0 ? String(localized: "No answer from Muse") : String(localized: "Muse did not accept it (\(Int(status)))"))
         }
         let early = turn.acknowledged(ack)
         // What Muse heard may have come before the acknowledgement, with or before an early reply.

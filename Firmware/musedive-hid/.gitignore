@@ -1,0 +1,11 @@
+# Build outputs (build.sh writes build-<target>/ and build-<board>/)
+build/
+build-*/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+managed_components/
+*.bin
+# The installer site web/assemble_site.py writes, and Python's caches
+site/
+__pycache__/

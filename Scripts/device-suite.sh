@@ -35,9 +35,9 @@ for item in "$@"; do
     root)    run root PilotUITests/testBatteryFromSettingsRoot ;;
     deep)    run deep PilotUITests/testBatteryFromDeepSettingsPage ;;
     about)   plan about "ADVPILOT_PLAN=ADVPILOT 1; OPEN Settings | 設定; TAP General | 一般; TAP About | 情報; SEE Model Name | 機種名; BACK; SEE About | 情報; END" \
-                 ADVPILOT_EXPECT_APP=com.apple.Preferences ADVPILOT_EXPECT_TITLE=General ADVPILOT_EXPECT_NOTE=完了しました ADVPILOT_SETTLE_SECONDS=70 ;;
+                 ADVPILOT_EXPECT_APP=com.apple.Preferences ADVPILOT_EXPECT_TITLE=General ADVPILOT_EXPECT_NOTE=画面で確認済み ADVPILOT_SETTLE_SECONDS=70 ;;
     store)   plan store "ADVPILOT_PLAN=ADVPILOT 1; OPEN App Store; SEE Today | Games | Apps | Arcade; END" \
-                 ADVPILOT_EXPECT_APP=com.apple.AppStore ADVPILOT_EXPECT_NOTE=完了しました ADVPILOT_SETTLE_SECONDS=40 ;;
+                 ADVPILOT_EXPECT_APP=com.apple.AppStore ADVPILOT_EXPECT_NOTE=画面で確認済み ADVPILOT_SETTLE_SECONDS=40 ;;
     forbid)  plan forbid "ADVPILOT_PLAN=ADVPILOT 1; OPEN Settings; TAP Reset; END" ADVPILOT_EXPECT_NOTE=安全のため ADVPILOT_SETTLE_SECONDS=15 ;;
     noapp)   plan noapp "ADVPILOT_PLAN=ADVPILOT 1; OPEN Zzqxnoapp; END" ADVPILOT_EXPECT_NOTE=検索結果にアプリが見つかりません ADVPILOT_SETTLE_SECONDS=40 ;;
     nocheck) plan nocheck "ADVPILOT_PLAN=ADVPILOT 1; OPEN Settings | 設定; TAP General | 一般; END" \

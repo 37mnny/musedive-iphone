@@ -22,7 +22,8 @@ let kana = [
 let predictions = [line("私", 0.2, 0.575), line("今日", 0.5, 0.575)]
 let clipboard = [line("テスト", 0.3, 0.57, w: 0.3), line("Adv Pilotからペースト", 0.3, 0.585, w: 0.3)]
 let title = line("買い物リスト", 0.3, 0.15, w: 0.4)
-let caption = line("操作中", 0.8, 0.12)
+// The floating window's caption, in the language the window shows (English here: the tests run without the catalog).
+let caption = line(AgentFace.working.caption, 0.8, 0.12)
 let start = [clockLine] + kana + predictions
 let end = [clockLine] + kana + clipboard
 let caret = grid(10, bar: true)

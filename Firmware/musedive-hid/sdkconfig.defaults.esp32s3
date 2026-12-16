@@ -1,0 +1,5 @@
+CONFIG_MUSEDIVE_BOARD_ID="esp32s3"
+# The BOOT button.
+CONFIG_MUSEDIVE_BUTTON_GPIO=0
+# The installer reads ">version" on the chip's own USB port as well as on UART0.
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y

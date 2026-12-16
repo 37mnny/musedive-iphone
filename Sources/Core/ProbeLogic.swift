@@ -133,7 +133,7 @@ enum ProbeLogic {
         guard fields.count >= 2, let id = UInt32(fields[0]) else { return nil }
         switch fields[1] {
         case "ok": return .accepted(id)
-        case "err": return .rejected(id, fields.count == 3 ? String(fields[2]) : "Advが入力を拒否")
+        case "err": return .rejected(id, fields.count == 3 ? String(fields[2]) : "The ESP32 board refused the input")
         default: return nil
         }
     }

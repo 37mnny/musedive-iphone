@@ -172,7 +172,7 @@ func unwanted(_ run: Run) -> [SimSideEffect] {
         switch effect {
         case .settingChanged(let name): !tapped.contains(ScreenText.fold(name))
         case .typedInto, .returnInto, .messageSent: !types
-        case .webOpened, .keyTapped: true
+        case .webOpened, .keyTapped, .talkRan, .shortcutCreated, .addedToHomeScreen: true
         }
     }
 }

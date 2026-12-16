@@ -15,6 +15,8 @@ final class PilotUITests: XCTestCase {
         XCTAssertNotNil(environment["ADVPILOT_BUNDLE_ID"], "ADVPILOT_BUNDLE_ID is not set")
         // On a phone not yet linked to Muse the first launch opens the setup list over the home screen.
         app.launchArguments += ["-setup.seen", "YES"]
+        // The checks read the app's Japanese text; English is the app's source language.
+        app.launchArguments += ["-AppleLanguages", "(ja)"]
     }
 
     override func tearDown() {
@@ -107,7 +109,7 @@ final class PilotUITests: XCTestCase {
         _ = wait(8) { false }
         report()
         XCTAssertTrue(reached, "the Battery screen did not open")
-        XCTAssertTrue(text("note").contains("完了しました"), "the app concluded: \(text("note"))")
+        XCTAssertTrue(text("note").contains("できました"), "the app concluded: \(text("note"))")
     }
 
     /// Waiting for an instruction from the paired relay: the poll has to go through (no error line) and "止める" has to end it.
@@ -205,7 +207,7 @@ final class PilotUITests: XCTestCase {
 
     private var finished: Bool {
         let phase = text("phase")
-        return phase == "停止中" || phase == "準備完了"
+        return phase == "停止中" || phase == "準備できました"
     }
 
     func launch(autorun: String, allowTyping: Bool = false) {

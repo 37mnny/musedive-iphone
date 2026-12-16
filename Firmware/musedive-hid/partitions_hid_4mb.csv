@@ -1,0 +1,5 @@
+# Frozen from the first release: NVS (bonds and enrolled phones) sits after the app, so even a merged image
+# written at 0x0 never reaches it. Moving it later would lose every pairing on update.
+# Name,   Type, SubType, Offset,   Size
+factory,  app,  factory, 0x10000,  0x1F0000,
+nvs,      data, nvs,     0x200000, 0x10000,

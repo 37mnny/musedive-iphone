@@ -21,13 +21,17 @@ expectEqual(AgentFace.at(2, phase: .listening, ready: true, speaking: false, lev
 let thinking = [0.0, 0.5, 1.0].map { AgentFace.at($0, phase: .sending, ready: true, speaking: false, level: 0).ring }
 expect(thinking[0] < thinking[1] && thinking[1] < thinking[2], "the busy arc turns while it waits for Muse: \(thinking)")
 
-expectEqual(AgentFace.at(1, phase: .sending, ready: true, speaking: false, level: 0).caption, "送っています")
-expectEqual(AgentFace.at(1, phase: .thinking, ready: true, speaking: false, level: 0).caption, "考えています")
+expectEqual(AgentFace.at(1, phase: .sending, ready: true, speaking: false, level: 0).caption, "Sending")
+expectEqual(AgentFace.at(1, phase: .thinking, ready: true, speaking: false, level: 0).caption, "Thinking")
 expectEqual(AgentFace.working.mood, .working)
 expectEqual(AgentFace.working.ring, 1)
-expectEqual(AgentFace.working.caption, "操作中")
-expectEqual(AgentFace.resultCaption(ok: true), "できたよ ✓")
-expectEqual(AgentFace.resultCaption(ok: false), "とまったよ ✕")
+expectEqual(AgentFace.working.caption, "Working")
+expectEqual(AgentFace.resultCaption(ok: true), "All set ✓")
+expectEqual(AgentFace.resultCaption(ok: false), "It stopped ✕")
+// A Japanese iPhone shows the catalog's words.
+expectEqual(Catalog.japanese(AgentFace.working.caption), "操作中")
+expectEqual(Catalog.japanese(AgentFace.resultCaption(ok: true)), "できたよ ✓")
+expectEqual(Catalog.japanese(AgentFace.resultCaption(ok: false)), "とまったよ ✕")
 
 let mouths = stride(from: 0.0, to: 1.0, by: 0.05).map {
     AgentFace.at($0, phase: .answering, ready: true, speaking: true, level: 0).mouthOpen
@@ -40,10 +44,14 @@ expectEqual(AgentFace.at(0.3, phase: .idle, ready: true, speaking: true, level: 
 
 for phase in [TalkPhase.idle, .preparing, .listening, .sending, .answering] {
     for ready in [true, false] {
-        let caption = AgentFace.at(1, phase: phase, ready: ready, speaking: false, level: 0).caption
-        expect(!caption.isEmpty && caption.count <= 14, "\(phase): a short fixed caption: \(caption)")
-        expect(!caption.lowercased().contains("adv pilot"), "the app's name would read as the app being in front: \(caption)")
-        expect(!caption.lowercased().contains("agentflick") && !caption.lowercased().contains("musedive"))
+        let english = AgentFace.at(1, phase: phase, ready: ready, speaking: false, level: 0).caption
+        guard let japanese = Catalog.japanese(english) else { expect(false, "no Japanese for \(english)"); continue }
+        expect(!english.isEmpty && english.count <= 20, "\(phase): a short fixed caption: \(english)")
+        expect(!japanese.isEmpty && japanese.count <= 14, "\(phase): a short fixed caption: \(japanese)")
+        for caption in [english, japanese] {
+            expect(!caption.lowercased().contains("adv pilot"), "the app's name would read as the app being in front: \(caption)")
+            expect(!caption.lowercased().contains("agentflick") && !caption.lowercased().contains("musedive"))
+        }
     }
 }
 
@@ -59,13 +67,27 @@ for phase in TalkPhase.allCases {
     }
 }
 for caption in [AgentFace.working.caption, AgentFace.resultCaption(ok: true), AgentFace.resultCaption(ok: false),
-                AgentFace.busyNotice, AgentFace.needsAppNotice, "操作", "できたよ", "できたよ√", "とまったよ"] {
+                AgentFace.busyNotice, AgentFace.needsAppNotice, "working", "All set", "All set√", "It stopped",
+                "⏸ to talk", "Press ⏸ to", "Working on"] {
     expect(AgentFace.isCaption(caption), caption)
+}
+// Latin text goes by whole words: an app's "Send", "Open" or "Set" is its own button even though a caption holds it,
+// and one word of a longer caption is too common to say whose it is.
+for label in ["Send", "Sen", "Open", "Go", "Set", "All", "stopped", "Stop", "Talk", "Press", "Done", "Cancel", "Sending mail",
+              "Preparing update", "Think", "talking", "Notes", "Shopping List", "Go to the apps"] {
+    expect(!AgentFace.isCaption(label), label)
+}
+
+// On a Japanese iPhone the window shows the catalog's words, and a part of one counts: Japanese has no spaces.
+let shownInJapanese = AgentFace.Captions(lines: AgentFace.shown.lines.map { Catalog.japanese($0) ?? $0 },
+                                         results: AgentFace.shown.results.map { Catalog.japanese($0) ?? $0 })
+for caption in shownInJapanese.lines + shownInJapanese.results + ["操作", "できたよ", "できたよ√", "とまったよ"] {
+    expect(shownInJapanese.matches(caption), caption)
 }
 // The result captions are everyday words: only the whole caption counts, never a chat line's "できた" or "きた".
 for label in ["メモ", "買い物リスト", "完了", "送信", "空白", "改行", "メールで送る", "アップデートを準備しています", "操作申", "中",
-              "できた", "でき", "きた", "きたよ", "たよ", "とまった", "まった"] {
-    expect(!AgentFace.isCaption(label), label)
+              "できた", "でき", "きた", "きたよ", "たよ", "とまった", "まった", "Working"] {
+    expect(!shownInJapanese.matches(label), label)
 }
 
 // MARK: The one button

@@ -1,0 +1,96 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Cannot connect": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくつながりません"
+          }
+        }
+      }
+    },
+    "Connected. Waiting for Muse to type": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つながっています。Muse の入力を待っています"
+          }
+        }
+      }
+    },
+    "Could not confirm the typing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力を確かめられませんでした"
+          }
+        }
+      }
+    },
+    "Full Access is off (allow it in %@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フルアクセスがオフです（%@ で許可）"
+          }
+        }
+      }
+    },
+    "Next keyboard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のキーボード"
+          }
+        }
+      }
+    },
+    "Press “Prepare and wait” in the app to use it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリで「準備して待機する」を押すと使えます"
+          }
+        }
+      }
+    },
+    "The app is not waiting": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリが待機していません"
+          }
+        }
+      }
+    },
+    "Typed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力しました"
+          }
+        }
+      }
+    },
+    "Waiting for Muse to type": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の入力を待っています"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

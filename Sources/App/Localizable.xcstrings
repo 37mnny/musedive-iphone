@@ -1,0 +1,3876 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ could not set up everything. The setup screen shows what is left to do by hand.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ だけでは設定しきれませんでした。残りの手順は「はじめの設定」に出ています。"
+          }
+        }
+      }
+    },
+    "%@ could not start setting up: the board, the screen sharing or the pointer is not ready.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は設定を始められませんでした。ボード・画面の共有・ポインタのどれかが整っていません。"
+          }
+        }
+      }
+    },
+    "%@ is busy. Press “Stop” on the first screen first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はほかの作業中です。先に最初の画面で「止める」を押してください。"
+          }
+        }
+      }
+    },
+    "%@ is setting up the iPhone": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が iPhone を設定しています"
+          }
+        }
+      }
+    },
+    "%@ lets Muse see this iPhone and operate it. Each step gets a ✓ when it is done.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は、Muse がこの iPhone を見て操作するための道具です。済んだものから ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "%@ was not on screen, so the pointer could not be lined up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が画面に出ていないので、ポインタを合わせられませんでした"
+          }
+        }
+      }
+    },
+    "%@ was opened, so the running steps were stopped.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を開いたので、動いていた手順を止めました"
+          }
+        }
+      }
+    },
+    "%@. %@ (the round button stops this)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@。%2$@（丸ボタンでやめられます）"
+          }
+        }
+      }
+    },
+    "10 min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 分"
+          }
+        }
+      }
+    },
+    "4 alternatives at most": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言い換えは 4 つまでです"
+          }
+        }
+      }
+    },
+    "90 s": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 秒"
+          }
+        }
+      }
+    },
+    "A call started. It was asked to hang up right away, but the end was not confirmed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話が始まりました。すぐに切断を求めましたが、終了の確認は取れませんでした。"
+          }
+        }
+      }
+    },
+    "A call with Muse on another device is cut off. No voice or screen is sent, and the call is hung up as soon as it starts.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの端末で Muse と通話中だと、その通話は切れます。声や画面は送らず、通話が始まったらすぐに切ります。"
+          }
+        }
+      }
+    },
+    "A call with Muse on another device will be cut off. Check anyway?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの端末で Muse と通話中だと、その通話は切れます。確かめますか？"
+          }
+        }
+      }
+    },
+    "A longer Auto-Lock keeps the screen from locking while MuseDive waits, so sharing does not stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動ロックを長めにすると、待っている間に画面がロックされず、共有が止まりません"
+          }
+        }
+      }
+    },
+    "About this app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリについて"
+          }
+        }
+      }
+    },
+    "After preparing first if needed, the board presses the middle of the red square once. It turns green when the click arrives.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備がまだなら先に済ませてから、ボードが赤い四角の真ん中を 1 回だけ押します。届くと緑に変わります。"
+          }
+        }
+      }
+    },
+    "All set ✓": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "できたよ ✓"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可する"
+          }
+        }
+      }
+    },
+    "Already checking calls.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を確認中です。"
+          }
+        }
+      }
+    },
+    "Already set ✓": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定済み ✓"
+          }
+        }
+      }
+    },
+    "Also stops screen sharing and waiting for Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有と Muse の待機も止めます"
+          }
+        }
+      }
+    },
+    "An ESP32 board (Cardputer, Stack-chan, …) running the MuseDive firmware is Muse's hands: it moves the pointer and types. Turn it on and choose it in %@. It gets a ✓ once it has connected.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MuseDive のファームを入れた ESP32 ボード（Cardputer・スタックチャンなど）が Muse の手になり、ポインタを動かして文字を打ちます。電源を入れて、%@ で選んでください。一度つながると ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "Answered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答えました"
+          }
+        }
+      }
+    },
+    "Answering": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答えています"
+          }
+        }
+      }
+    },
+    "Anyone who can talk to the same Muse can operate this iPhone, from other devices too (the Muse app, Stack-chan).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ Muse に話しかけられる人は、ほかの端末（Muse アプリやスタックチャン）からでもこの iPhone を操作できます。"
+          }
+        }
+      }
+    },
+    "Back in the app. The avatar comes up again when you go to the Home Screen or another app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリに戻りました。ホーム画面やほかのアプリへ移ると、またアバターが出ます"
+          }
+        }
+      }
+    },
+    "Back one screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひとつ前へ"
+          }
+        }
+      }
+    },
+    "Bluetooth was disconnected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth が切断されました"
+          }
+        }
+      }
+    },
+    "Board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボード"
+          }
+        }
+      }
+    },
+    "Bringing the avatar up again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度アバターを出しています"
+          }
+        }
+      }
+    },
+    "Calls (trial)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話（ためし）"
+          }
+        }
+      }
+    },
+    "Calls work. A call started and was hung up right away.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使えます。通話が始まったので、すぐに切りました。"
+          }
+        }
+      }
+    },
+    "Cannot connect to Muse: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に接続できません: %@"
+          }
+        }
+      }
+    },
+    "Cannot connect to the Muse VM (retrying soon)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse VM に接続できません（再試行待ち）"
+          }
+        }
+      }
+    },
+    "Cannot connect to the board. Check that it is on and connected in the iPhone's Bluetooth settings.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードに接続できません。電源と、iPhone の Bluetooth 設定での接続を確認してください"
+          }
+        }
+      }
+    },
+    "Cannot get the screen size": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面サイズを取得できません"
+          }
+        }
+      }
+    },
+    "Cannot pair: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングできません: %@"
+          }
+        }
+      }
+    },
+    "Cannot read the board's link settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードの通信設定を読み取れません"
+          }
+        }
+      }
+    },
+    "Cannot read the steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順を読み取れません"
+          }
+        }
+      }
+    },
+    "Cannot save the key": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを保存できません"
+          }
+        }
+      }
+    },
+    "Cannot send the result": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果を送れません"
+          }
+        }
+      }
+    },
+    "Cannot send your voice": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声を送れません"
+          }
+        }
+      }
+    },
+    "Cannot start receiving the reply": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返事の受け取りを始められません"
+          }
+        }
+      }
+    },
+    "Cannot start screen sharing: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有を始められません: %@"
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確かめる"
+          }
+        }
+      }
+    },
+    "Check the connection": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つながるか確かめる"
+          }
+        }
+      }
+    },
+    "Check the format of the connection key and the pairing code": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続キーまたはペアリングコードの形式を確認"
+          }
+        }
+      }
+    },
+    "Check whether Muse calls work": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の通話が使えるか確かめる"
+          }
+        }
+      }
+    },
+    "Checking calls…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話を確認中…"
+          }
+        }
+      }
+    },
+    "Checking that the pointer shows": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタが見えるか確かめています"
+          }
+        }
+      }
+    },
+    "Checking the Muse VM…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse VM を確認中..."
+          }
+        }
+      }
+    },
+    "Checking the screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の確認"
+          }
+        }
+      }
+    },
+    "Click test": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックテスト"
+          }
+        }
+      }
+    },
+    "Clicks do not arrive. Check that %@ is on.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックが届きません。%@ がオンか確かめてください"
+          }
+        }
+      }
+    },
+    "Coming back to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に戻っています"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つなぐ"
+          }
+        }
+      }
+    },
+    "Connect Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse とつなぐ"
+          }
+        }
+      }
+    },
+    "Connect Muse first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に Muse と連携してください。"
+          }
+        }
+      }
+    },
+    "Connect the Bluetooth mouse — %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth マウスを接続してください — %@"
+          }
+        }
+      }
+    },
+    "Connect the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードをつなぐ"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つながっています"
+          }
+        }
+      }
+    },
+    "Connected to Muse (waiting for instructions)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に接続済み（指示待ち）"
+          }
+        }
+      }
+    },
+    "Connected — %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み — %@"
+          }
+        }
+      }
+    },
+    "Connected. Pair the Bluetooth mouse on the iPhone — %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み。iPhone 側で Bluetooth マウスをペアリングしてください — %@"
+          }
+        }
+      }
+    },
+    "Connecting to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に接続中"
+          }
+        }
+      }
+    },
+    "Connecting to Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse とつないでいます"
+          }
+        }
+      }
+    },
+    "Connecting to Muse (%@)…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に接続中 (%@)..."
+          }
+        }
+      }
+    },
+    "Connecting to the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードとつないでいます"
+          }
+        }
+      }
+    },
+    "Connecting to the board timed out": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードへの接続が時間切れになりました"
+          }
+        }
+      }
+    },
+    "Connection key": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続キー"
+          }
+        }
+      }
+    },
+    "Connects only while waiting or talking": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中と会話中だけつながります"
+          }
+        }
+      }
+    },
+    "Conversation stopped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会話をやめました"
+          }
+        }
+      }
+    },
+    "Could not (step %lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "できませんでした（手順 %lld）"
+          }
+        }
+      }
+    },
+    "Could not bring up Search": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索を開けませんでした"
+          }
+        }
+      }
+    },
+    "Could not catch your voice. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声が聞き取れませんでした。もう一度どうぞ"
+          }
+        }
+      }
+    },
+    "Could not confirm that the app came up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリが開いたことを確認できません"
+          }
+        }
+      }
+    },
+    "Could not confirm the resulting screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結果の画面を確認できません"
+          }
+        }
+      }
+    },
+    "Could not connect to Muse.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に接続できませんでした。"
+          }
+        }
+      }
+    },
+    "Could not connect to the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードに接続できませんでした"
+          }
+        }
+      }
+    },
+    "Could not do it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "できませんでした"
+          }
+        }
+      }
+    },
+    "Could not get back to the Home Screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面に戻れませんでした"
+          }
+        }
+      }
+    },
+    "Could not open the microphone": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクを開けませんでした"
+          }
+        }
+      }
+    },
+    "Could not open the microphone. Opening %@ brings it back.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクを開けませんでした。%@ を開くと戻ります"
+          }
+        }
+      }
+    },
+    "Could not prepare (the reason is below)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備できませんでした（理由は下に出ています）"
+          }
+        }
+      }
+    },
+    "Could not prepare: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備できませんでした: %@"
+          }
+        }
+      }
+    },
+    "Could not save to the keychain": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンへ保存できませんでした"
+          }
+        }
+      }
+    },
+    "Could not send the result to the linked service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービスへ結果を返せませんでした"
+          }
+        }
+      }
+    },
+    "Could not show the avatar: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターを出せませんでした: %@"
+          }
+        }
+      }
+    },
+    "Could not start": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始できませんでした"
+          }
+        }
+      }
+    },
+    "Could not start: bind (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動失敗: bind (%lld)"
+          }
+        }
+      }
+    },
+    "Could not start: listen (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動失敗: listen (%lld)"
+          }
+        }
+      }
+    },
+    "Could not start: socket (%@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動失敗: socket (%@)"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "くわしく"
+          }
+        }
+      }
+    },
+    "Disconnected (%@), reconnecting…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切断 (%@)・再接続します..."
+          }
+        }
+      }
+    },
+    "ESP32 board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESP32 ボード"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やめる"
+          }
+        }
+      }
+    },
+    "Ended": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了しました"
+          }
+        }
+      }
+    },
+    "First connect the board and turn on AssistiveTouch (01 and 02).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にボードをつなぎ、AssistiveTouch をオンにしてください（01・02）。"
+          }
+        }
+      }
+    },
+    "Floating. Tap the window and press ⏸ to talk, and again to send. Push the window to the screen edge to hide it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浮かんでいます。窓をタップして ⏸ を押すと話しかけ、もう一度押すと送ります。窓は画面の端へ寄せると隠れます"
+          }
+        }
+      }
+    },
+    "For developers": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発用"
+          }
+        }
+      }
+    },
+    "For each app text is pasted into (Notes, LINE and so on), set %@ to “Allow”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字を貼るアプリ（メモ・LINE など）ごとに、%@ を「許可」にします。"
+          }
+        }
+      }
+    },
+    "Getting ready": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中"
+          }
+        }
+      }
+    },
+    "Getting screen sharing ready": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有を用意しています"
+          }
+        }
+      }
+    },
+    "Go to the app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開いてね"
+          }
+        }
+      }
+    },
+    "How long to wait": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待つ時間"
+          }
+        }
+      }
+    },
+    "How to wait": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待ち方"
+          }
+        }
+      }
+    },
+    "Idle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止中"
+          }
+        }
+      }
+    },
+    "If the pointer is off, press “Line up the pointer again”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタがずれる時は「ポインタを合わせ直す」を押します"
+          }
+        }
+      }
+    },
+    "If the sheet stays, tap outside it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シートが残ったら、シートの外をタップしてください"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り込む"
+          }
+        }
+      }
+    },
+    "Import the link details": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携情報を取り込む"
+          }
+        }
+      }
+    },
+    "In %@, turn on %@, then “Allow Full Access” and allow it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で %2$@ をオンにし、続けて「フルアクセスを許可」をオンにして許可します。"
+          }
+        }
+      }
+    },
+    "In Shortcuts, open Library › Apps › %@ (the Shortcuts button below goes there). Touch and hold the icon of the “%@” tile, not its name, and choose “New Shortcut”. Or tap +, search for “Muse” and add “%@”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカット App で ライブラリ › App › %1$@ を開きます（下のショートカットのボタンでそこへ移れます）。「%2$@」タイルの名前ではなくアイコンを長押しして、「新規ショートカット」を選びます。または ＋ を押し、「Muse」で検索して「%3$@」を追加します。"
+          }
+        }
+      }
+    },
+    "It also fits in Control Center: add “Run Shortcut” and choose the same shortcut.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コントロールセンターにも置けます。「ショートカットを実行」を追加して、同じショートカットを選びます。"
+          }
+        }
+      }
+    },
+    "It arrived": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "届きました"
+          }
+        }
+      }
+    },
+    "It contains an operation that is never run, for safety": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全のため実行しない操作が含まれています"
+          }
+        }
+      }
+    },
+    "It contains characters the keyboard cannot type": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードで打てない文字が含まれています"
+          }
+        }
+      }
+    },
+    "It stopped ✕": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とまったよ ✕"
+          }
+        }
+      }
+    },
+    "It worked (checked on screen)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "できました（画面で確認済み）"
+          }
+        }
+      }
+    },
+    "Keep %@ on and %@ off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ はオン、%2$@ はオフにします"
+          }
+        }
+      }
+    },
+    "Keep %@ open while testing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を開いたまま試してください"
+          }
+        }
+      }
+    },
+    "Key press": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キー入力"
+          }
+        }
+      }
+    },
+    "Keyboard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボード"
+          }
+        }
+      }
+    },
+    "Last command: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後のコマンド: %@"
+          }
+        }
+      }
+    },
+    "Left to do by hand": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手で済ませること"
+          }
+        }
+      }
+    },
+    "Let %@ set up the rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ にまかせる"
+          }
+        }
+      }
+    },
+    "Line %lld: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 行目: %@"
+          }
+        }
+      }
+    },
+    "Line up the pointer again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタを合わせ直す"
+          }
+        }
+      }
+    },
+    "Lined up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合っています"
+          }
+        }
+      }
+    },
+    "Lining up the pointer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタを合わせています"
+          }
+        }
+      }
+    },
+    "Lining up the pointer\nPlease do not touch the screen for a moment": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタを合わせています\n画面に触れずに、少しお待ちください"
+          }
+        }
+      }
+    },
+    "Lining up the pointer needs the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタ合わせにはボードが要ります"
+          }
+        }
+      }
+    },
+    "Lining up the pointer starts when the sheet is closed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シートを閉じると、ポインタ合わせを始めます"
+          }
+        }
+      }
+    },
+    "Lining up the pointer. Please do not touch the screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタを合わせています。画面に触れずにお待ちください"
+          }
+        }
+      }
+    },
+    "Linked (stopped before inserting)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携済み（挿入前に中止）"
+          }
+        }
+      }
+    },
+    "Linked (typed %lld characters last)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携済み（直近 %lld 文字を入力）"
+          }
+        }
+      }
+    },
+    "Linked (types without switching apps)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携済み（アプリ切替なし入力に対応）"
+          }
+        }
+      }
+    },
+    "Linked (typing not confirmed)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携済み（入力未確認）"
+          }
+        }
+      }
+    },
+    "Linked service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービス"
+          }
+        }
+      }
+    },
+    "Linked service: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービス: %@"
+          }
+        }
+      }
+    },
+    "Listening (⏸ sends)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞いてるよ（⏸ で送る）"
+          }
+        }
+      }
+    },
+    "Live Activities are off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティがオフです"
+          }
+        }
+      }
+    },
+    "Look for the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードを探す"
+          }
+        }
+      }
+    },
+    "Looking for the board over Bluetooth": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth でボードを探しています"
+          }
+        }
+      }
+    },
+    "Make the round button": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丸ボタンを用意する"
+          }
+        }
+      }
+    },
+    "Make the talk shortcut": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかけるショートカットを作る"
+          }
+        }
+      }
+    },
+    "Microphone, notifications and Live Activities": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイク・知らせ・ライブアクティビティ"
+          }
+        }
+      }
+    },
+    "Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse"
+          }
+        }
+      }
+    },
+    "Muse answered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse が答えました"
+          }
+        }
+      }
+    },
+    "Muse at work: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の操作: %@"
+          }
+        }
+      }
+    },
+    "Muse can also press send and buy buttons. Nothing stops that automatically.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse は送信や購入のボタンも押せます。それを自動で止める仕組みはありません。"
+          }
+        }
+      }
+    },
+    "Muse can see this iPhone's screen and operate it. Press “Stop” when you are finished.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse がこの iPhone の画面を見て、操作できます。使い終わったら「止める」を押してください"
+          }
+        }
+      }
+    },
+    "Muse did not accept it (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse が受け取りませんでした（%lld）"
+          }
+        }
+      }
+    },
+    "Muse did not answer the call.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse から通話の返事がありませんでした。"
+          }
+        }
+      }
+    },
+    "Muse did not take the call (%lld%@).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse が通話を受け付けませんでした（%lld%@）。"
+          }
+        }
+      }
+    },
+    "Muse has finished": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の操作がおわりました"
+          }
+        }
+      }
+    },
+    "Muse hears what you say and decides what to do on the iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかけた声を受け取り、この iPhone で何をするかを決める相手です。"
+          }
+        }
+      }
+    },
+    "Muse is not connected yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse とまだつないでいません"
+          }
+        }
+      }
+    },
+    "Muse is not connected yet. Set it up in Details › Connect Muse.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse とまだつないでいません。くわしく › Muse とつなぐ から設定してください"
+          }
+        }
+      }
+    },
+    "Muse refused (retrying soon)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse から拒否されました（再試行待ち）"
+          }
+        }
+      }
+    },
+    "Muse removed this device": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse 側からデバイスが解除されました"
+          }
+        }
+      }
+    },
+    "Muse sees this iPhone as “%@”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の側では、この iPhone は「%@」という名前で見えます。"
+          }
+        }
+      }
+    },
+    "Muse then types Japanese without going back and forth between apps. In %@, turn on %@ and “Allow Full Access”. %@ It gets a ✓ once used.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse が日本語を打つ時に、アプリを行き来しないで済みます。%1$@ で %2$@ と「フルアクセスを許可」をオンにしてください。%3$@一度使うと ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "Muse turned the call down (reset_%lld).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse が通話を断りました（reset_%lld）。"
+          }
+        }
+      }
+    },
+    "Muse's operation stopped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の操作が止まりました"
+          }
+        }
+      }
+    },
+    "Muse: “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse「%@」"
+          }
+        }
+      }
+    },
+    "No answer from Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse から応答がありません"
+          }
+        }
+      }
+    },
+    "No answer from the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードから返事がありませんでした"
+          }
+        }
+      }
+    },
+    "No answer from the board: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードから返事がありませんでした: %@"
+          }
+        }
+      }
+    },
+    "No board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未接続"
+          }
+        }
+      }
+    },
+    "No board found. Check its power and firmware.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードが見つかりません。電源とファームを確かめてください"
+          }
+        }
+      }
+    },
+    "No linked service is configured": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携先が設定されていません"
+          }
+        }
+      }
+    },
+    "No problem": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題なし"
+          }
+        }
+      }
+    },
+    "No reply from Muse (the work may still be going on)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse から返事がありませんでした（作業は続いているかもしれません）"
+          }
+        }
+      }
+    },
+    "No sign that sharing started": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有が始まった合図がありません"
+          }
+        }
+      }
+    },
+    "No step (SEE) checks the result of the last operation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後の操作の結果を確かめる手順（SEE）がありません"
+          }
+        }
+      }
+    },
+    "Not available yet (Muse does not take calls: 404%@). Talking with voice messages works as before.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ使えません（Muse が通話を受け付けていません。404%@）。音声メッセージの会話はこれまでどおり使えます。"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つながっていません"
+          }
+        }
+      }
+    },
+    "Not connected to Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に接続していません"
+          }
+        }
+      }
+    },
+    "Not connected yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだつないでいません"
+          }
+        }
+      }
+    },
+    "Not lined up yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだです"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やめる"
+          }
+        }
+      }
+    },
+    "Not paired": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未ペアリング"
+          }
+        }
+      }
+    },
+    "Not pressed: the pointer's position could not be confirmed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタの位置を確認できないため押しませんでした"
+          }
+        }
+      }
+    },
+    "Not pressed: the screen changed just before": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "押す直前に画面が変わったため押しませんでした"
+          }
+        }
+      }
+    },
+    "Not reached": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実施"
+          }
+        }
+      }
+    },
+    "Not run: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行しませんでした: %@"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        }
+      }
+    },
+    "Not sharing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有していません"
+          }
+        }
+      }
+    },
+    "Not used yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ使っていません"
+          }
+        }
+      }
+    },
+    "Nothing yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだありません"
+          }
+        }
+      }
+    },
+    "On iPhone the board's pointer only moves while AssistiveTouch is on. Turn on %@ and leave “%@” on the same page off. It gets a ✓ when the click test passes or the pointer moves for Muse.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone では、AssistiveTouch がオンの時だけボードのポインタが動きます。%1$@ をオンにし、同じ画面の「%2$@」はオフのままにしてください。クリックテストが成功するか、Muse の操作でポインタが動くと ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "On the iOS sheet, choose “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS の画面で「%@」を選択"
+          }
+        }
+      }
+    },
+    "Once unlinked, Muse cannot use this iPhone until the link details are imported again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除すると、連携情報をもう一度取り込むまで Muse から使えません"
+          }
+        }
+      }
+    },
+    "Once unlinked, it has to be connected again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除すると、もう一度つなぎ直す必要があります"
+          }
+        }
+      }
+    },
+    "One-time code": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワンタイムコード"
+          }
+        }
+      }
+    },
+    "Open %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を開いてください"
+          }
+        }
+      }
+    },
+    "Open %@ in Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリで %@ を開く"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        }
+      }
+    },
+    "Open the Battery screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッテリーの画面を開いて"
+          }
+        }
+      }
+    },
+    "Opening an app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開く"
+          }
+        }
+      }
+    },
+    "Opening the Battery screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッテリーの画面を開きます"
+          }
+        }
+      }
+    },
+    "Operating": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作"
+          }
+        }
+      }
+    },
+    "Out of time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間切れ"
+          }
+        }
+      }
+    },
+    "Pair first": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にペアリングしてください"
+          }
+        }
+      }
+    },
+    "Pair the board again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードとのペアリングをやり直してください"
+          }
+        }
+      }
+    },
+    "Paired (not connected)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング済み（未接続）"
+          }
+        }
+      }
+    },
+    "Paired (not waiting)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング済み（待機オフ）"
+          }
+        }
+      }
+    },
+    "Pairing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング中"
+          }
+        }
+      }
+    },
+    "Past operations": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これまでの操作"
+          }
+        }
+      }
+    },
+    "Paste the link details again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携情報を貼り付け直す"
+          }
+        }
+      }
+    },
+    "Please do not touch the screen. If a sheet asks to share the screen, choose “%@”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面に触れないでください。画面の共有を尋ねるシートが出たら「%@」を選んでください。"
+          }
+        }
+      }
+    },
+    "Pointer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタ合わせ"
+          }
+        }
+      }
+    },
+    "Preparation has run out. Press “Prepare again”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備が切れています。「準備し直す」を押してください"
+          }
+        }
+      }
+    },
+    "Preparation ran out. Press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備が切れました。もう一度押してください"
+          }
+        }
+      }
+    },
+    "Prepare again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備し直す"
+          }
+        }
+      }
+    },
+    "Prepare and wait": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備して待機する"
+          }
+        }
+      }
+    },
+    "Prepares, then listens, in one go": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備から聞き取りまで続けて行います"
+          }
+        }
+      }
+    },
+    "Preparing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備しています"
+          }
+        }
+      }
+    },
+    "Preparing is taking long. Open %@ to check.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備に時間がかかっています。%@ を開いて確かめてください"
+          }
+        }
+      }
+    },
+    "Preparing. The avatar comes up when it is done.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備しています。終わるとアバターが出ます"
+          }
+        }
+      }
+    },
+    "Press again to end the conversation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度押すと会話をやめます"
+          }
+        }
+      }
+    },
+    "Press the round button to talk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丸ボタンで話しかけます"
+          }
+        }
+      }
+    },
+    "Press “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を押してください"
+          }
+        }
+      }
+    },
+    "Press “Prepare and wait”: MuseDive connects the board, shares the screen and lines up the pointer, then waits for Muse.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「準備して待機する」を押すと、ボードとつなぎ、画面を共有し、ポインタを合わせてから、Muse の指示を待ちます"
+          }
+        }
+      }
+    },
+    "Press ⏸ to talk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏸ で話しかけてね"
+          }
+        }
+      }
+    },
+    "Put it on Single-Tap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シングルタップに割り当てる"
+          }
+        }
+      }
+    },
+    "Put the avatar away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターをしまう"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備できました"
+          }
+        }
+      }
+    },
+    "Ready to use": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使えます"
+          }
+        }
+      }
+    },
+    "Ready. The avatar comes up when you go to the Home Screen or another app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備できました。ホーム画面やほかのアプリへ移ると、アバターが出ます"
+          }
+        }
+      }
+    },
+    "Renewing the token…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンを更新中..."
+          }
+        }
+      }
+    },
+    "Right now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまの様子"
+          }
+        }
+      }
+    },
+    "Run these steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手順を実行"
+          }
+        }
+      }
+    },
+    "Running steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順の実行"
+          }
+        }
+      }
+    },
+    "Running: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中 %@"
+          }
+        }
+      }
+    },
+    "Screen sharing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有"
+          }
+        }
+      }
+    },
+    "Screen sharing did not start. Press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有が始まりませんでした。もう一度押してください"
+          }
+        }
+      }
+    },
+    "Screen sharing ended: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有が終わりました: %@"
+          }
+        }
+      }
+    },
+    "Screen sharing is not available. Check iOS and the device's restrictions.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有を使えません。iOS と端末の制限を確かめてください"
+          }
+        }
+      }
+    },
+    "Screen sharing is off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有は止まっています"
+          }
+        }
+      }
+    },
+    "Screen sharing stopped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有が止まりました"
+          }
+        }
+      }
+    },
+    "Screen sharing was cancelled": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有は取り消されました"
+          }
+        }
+      }
+    },
+    "Seconds must be between 0.2 and 5": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秒数は 0.2〜5 にしてください"
+          }
+        }
+      }
+    },
+    "Send now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ送る"
+          }
+        }
+      }
+    },
+    "Sending": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送っています"
+          }
+        }
+      }
+    },
+    "Sending to Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信中"
+          }
+        }
+      }
+    },
+    "Sent the result to the linked service (%@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービスに結果を返しました（%@）"
+          }
+        }
+      }
+    },
+    "Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定済み"
+          }
+        }
+      }
+    },
+    "Set ✓": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定しました ✓"
+          }
+        }
+      }
+    },
+    "Setting up %lld of %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Setup": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はじめの設定"
+          }
+        }
+      }
+    },
+    "Share the entire screen: choose “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有対象は「%@」を選択してください"
+          }
+        }
+      }
+    },
+    "Sharing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有しています"
+          }
+        }
+      }
+    },
+    "Sharing the screen (the text read after each operation goes to Muse, and a picture when asked)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面共有中（操作のたびに読み取った文字を、求められた時は画像も Muse へ送ります）"
+          }
+        }
+      }
+    },
+    "Show Muse's avatar": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse のアバターを出す"
+          }
+        }
+      }
+    },
+    "Show the Battery screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッテリー画面を開く"
+          }
+        }
+      }
+    },
+    "Show the avatar": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターを出す"
+          }
+        }
+      }
+    },
+    "Shows Muse's face in a small window. While it is up, this does what the window's ⏸ does.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の顔を小窓で出します。出ている時は、小窓の ⏸ と同じ動きをします。"
+          }
+        }
+      }
+    },
+    "Signing in again…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証を再取得します..."
+          }
+        }
+      }
+    },
+    "Skipped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見送りました"
+          }
+        }
+      }
+    },
+    "Speak now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話してください"
+          }
+        }
+      }
+    },
+    "Start the click test": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックテストを始める"
+          }
+        }
+      }
+    },
+    "Starting screen sharing. Please do not touch the screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の共有を始めます。画面に触れずにお待ちください"
+          }
+        }
+      }
+    },
+    "Step %lld is not run (%@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順 %lld は実行しません（%@）"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順 %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Step %lld/%lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順 %lld/%lld"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止める"
+          }
+        }
+      }
+    },
+    "Stop everything": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて止める"
+          }
+        }
+      }
+    },
+    "Stopped at step %lld: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順 %lld で中止: %@"
+          }
+        }
+      }
+    },
+    "Stopped on the way": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "途中で止めました"
+          }
+        }
+      }
+    },
+    "Stopped. Screen sharing and the link to Muse are off too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止めました。画面の共有と Muse とのつながりも切りました"
+          }
+        }
+      }
+    },
+    "Stopped: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中止しました: %@"
+          }
+        }
+      }
+    },
+    "Success: the click arrived, and the shared screen turned from red to green too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功: クリックが届き、共有した画面でも赤から緑に変わったのを確かめました"
+          }
+        }
+      }
+    },
+    "Swipe": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スワイプ"
+          }
+        }
+      }
+    },
+    "Take instructions from Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse の指示を受ける"
+          }
+        }
+      }
+    },
+    "Take instructions from the board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードからの指示を受ける"
+          }
+        }
+      }
+    },
+    "Take instructions from the linked service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携サービスの指示を受ける"
+          }
+        }
+      }
+    },
+    "Talk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかける"
+          }
+        }
+      }
+    },
+    "Talk to Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse に話しかける"
+          }
+        }
+      }
+    },
+    "Talks to Muse right on the screen you are looking at. If screen sharing is off, MuseDive prepares first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いま見ている画面のまま、Muse に話しかけます。画面の共有が止まっていれば、先に準備します。"
+          }
+        }
+      }
+    },
+    "Tap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        }
+      }
+    },
+    "Tap outside the sharing sheet and the avatar comes up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有のシートの外をタップすると、アバターが出ます"
+          }
+        }
+      }
+    },
+    "Text must be 1 to 40 characters": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字は 1〜40 文字にしてください"
+          }
+        }
+      }
+    },
+    "Text the keyboard cannot type is pasted through the clipboard, which replaces what was on the clipboard.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードで打てない時は、文字をクリップボードに入れて貼り付けます。その時、それまでのクリップボードの中身は消えます。"
+          }
+        }
+      }
+    },
+    "That text is never pressed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定の文字は押しません"
+          }
+        }
+      }
+    },
+    "The Live Activity cannot start. Check %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティを開始できません。%@ を確かめてください"
+          }
+        }
+      }
+    },
+    "The Live Activity could not start. Open %@ and touch the face to talk.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティを開始できませんでした。%@ を開き、顔に触れて話しかけてください"
+          }
+        }
+      }
+    },
+    "The app is not in the search results": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索結果にアプリが見つかりません"
+          }
+        }
+      }
+    },
+    "The board could not press it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードで押せませんでした"
+          }
+        }
+      }
+    },
+    "The board disconnected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードとの接続が切れました"
+          }
+        }
+      }
+    },
+    "The board does not offer the MuseDive service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードに MuseDive 用のサービスがありません"
+          }
+        }
+      }
+    },
+    "The board is connected. Waiting for instructions.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードがつながりました。指示を待っています"
+          }
+        }
+      }
+    },
+    "The board is not connected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードがつながっていません"
+          }
+        }
+      }
+    },
+    "The board opens the Battery screen in Settings to check that everything works.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードで設定アプリのバッテリー画面を開いて、動きを確かめます。"
+          }
+        }
+      }
+    },
+    "The click arrived, but the shared screen did not show the colour change.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックは届きましたが、共有した画面では色の変化を確かめられませんでした"
+          }
+        }
+      }
+    },
+    "The click did not reach the red square. Try Details › Line up the pointer again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックが赤い四角に届きませんでした。くわしく › ポインタを合わせ直す を試してください"
+          }
+        }
+      }
+    },
+    "The click lands here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここを押します"
+          }
+        }
+      }
+    },
+    "The command needs a target after it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令の後ろに対象が必要です"
+          }
+        }
+      }
+    },
+    "The easiest way is to make the link details with Scripts/muse-pair.sh on a Mac and put them on this iPhone with Scripts/device.sh muse-stage. Pasting the JSON here works too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac の Scripts/muse-pair.sh で作った連携情報を、Scripts/device.sh muse-stage でこの iPhone に入れるのがいちばん簡単です。ここに JSON を貼り付けても取り込めます。"
+          }
+        }
+      }
+    },
+    "The first line must be ADVPILOT 1": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の行は ADVPILOT 1 にしてください"
+          }
+        }
+      }
+    },
+    "The given text is not on screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定の文字が画面に見つかりません"
+          }
+        }
+      }
+    },
+    "The given text is on screen more than once, so it is unclear which to press": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定の文字が複数あり、どれを押すか決められません"
+          }
+        }
+      }
+    },
+    "The keyboard link has no authentication. While MuseDive waits, other apps on this iPhone can read the text about to be typed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードの連携には認証がありません。待機中は、同じ iPhone のほかのアプリが、これから入力する文字を読めます。"
+          }
+        }
+      }
+    },
+    "The last line must be END": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後の行は END にしてください"
+          }
+        }
+      }
+    },
+    "The microphone is not allowed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが許可されていません"
+          }
+        }
+      }
+    },
+    "The microphone is not allowed. Turn on %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが許可されていません。%@ をオンにしてください"
+          }
+        }
+      }
+    },
+    "The microphone stopped (after a call or Siri). Opening the app brings it back.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが止まりました（電話や Siri のあと）。アプリを開くと戻ります"
+          }
+        }
+      }
+    },
+    "The pairing JSON is not in the right format": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング JSON の形式が正しくありません"
+          }
+        }
+      }
+    },
+    "The pairing was removed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングが解除されました"
+          }
+        }
+      }
+    },
+    "The pointer is not on screen. Turn on %@, then press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタが画面に出ていません。%@ をオンにしてから、もう一度押してください"
+          }
+        }
+      }
+    },
+    "The pointer's movement could not be measured. Press again without touching the screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタの動きを測れませんでした。画面に触れずに、もう一度押してください"
+          }
+        }
+      }
+    },
+    "The request went through, but the call did not start (%@).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付は通りましたが、通話は始まりませんでした（%@）。"
+          }
+        }
+      }
+    },
+    "The request went through, but the call did not start.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付は通りましたが、通話は始まりませんでした。"
+          }
+        }
+      }
+    },
+    "The request went through, but whether the call starts could not be confirmed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受付は通りましたが、通話が始まるかは確かめられませんでした。"
+          }
+        }
+      }
+    },
+    "The round button, the keyboard and Live Activities are set up.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丸ボタン・キーボード・ライブアクティビティの設定が済みました。"
+          }
+        }
+      }
+    },
+    "The screen changed on the way": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "途中で画面が変わりました"
+          }
+        }
+      }
+    },
+    "The screen did not change after the operation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作しても画面が変わりませんでした"
+          }
+        }
+      }
+    },
+    "The screen left %@ while the pointer was lined up. Press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタ合わせの途中で %@ から別の画面に移りました。もう一度押してください"
+          }
+        }
+      }
+    },
+    "The screen left %@, so the click test stopped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ から別の画面に移ったので、クリックテストをやめました"
+          }
+        }
+      }
+    },
+    "The service answered with something unexpected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先が不正"
+          }
+        }
+      }
+    },
+    "The service does not answer (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先が応答しません（%lld）"
+          }
+        }
+      }
+    },
+    "The sharing sheet closed. Press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有のシートが閉じました。もう一度押してください"
+          }
+        }
+      }
+    },
+    "The sharing sheet did not appear. Press again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有のシートが出ませんでした。もう一度押してください"
+          }
+        }
+      }
+    },
+    "The sign-in needs renewing. Press “Check the connection” above, and try again once connected.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証の更新が必要です。上の「つながるか確かめる」を押し、つながってからもう一度お試しください。"
+          }
+        }
+      }
+    },
+    "The small print gives clues when something does not work.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小さい文字は、うまく動かない時の手がかりです。"
+          }
+        }
+      }
+    },
+    "The token has expired. Pair again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークン期限切れ。再ペアリングが必要です"
+          }
+        }
+      }
+    },
+    "The waiting time is over, so MuseDive stopped waiting.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待つ時間が過ぎたので、待機をやめました"
+          }
+        }
+      }
+    },
+    "Then in %@, choose that shortcut at the bottom of the list. Do not touch the AssistiveTouch switch itself.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に %@ で、一覧のいちばん下にあるそのショートカットを選びます。AssistiveTouch のスイッチそのものには触れないでください。"
+          }
+        }
+      }
+    },
+    "There are lines after END": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "END の後に行があります"
+          }
+        }
+      }
+    },
+    "There are no steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順がありません"
+          }
+        }
+      }
+    },
+    "Thinking": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "考えています"
+          }
+        }
+      }
+    },
+    "This board's firmware is not supported": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このボードのファームは対象外です"
+          }
+        }
+      }
+    },
+    "This command takes no target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この命令に対象は付けられません"
+          }
+        }
+      }
+    },
+    "This iPhone": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone"
+          }
+        }
+      }
+    },
+    "This iPhone cannot show the avatar (Picture in Picture is not available)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この iPhone ではアバターを出せません（ピクチャ・イン・ピクチャが使えません）"
+          }
+        }
+      }
+    },
+    "This version is not supported": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対応していない版です"
+          }
+        }
+      }
+    },
+    "To the Home Screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面へ"
+          }
+        }
+      }
+    },
+    "Too many steps (16 at most)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順が多すぎます（16 まで）"
+          }
+        }
+      }
+    },
+    "Touch the face to talk to Muse. If MuseDive is not prepared yet, it prepares first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔に触れると Muse に話しかけられます。準備がまだなら先に済ませます"
+          }
+        }
+      }
+    },
+    "Troubleshooting": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいかない時"
+          }
+        }
+      }
+    },
+    "Turn on %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をオンにします。"
+          }
+        }
+      }
+    },
+    "Turn on AssistiveTouch": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AssistiveTouch をオンにする"
+          }
+        }
+      }
+    },
+    "Turn on AssistiveTouch. If this shows although it is on, check it with Details › Click test and it goes away.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AssistiveTouch をオンにしてください。オンなのに出る時は、くわしく › クリックテストで確かめると消えます"
+          }
+        }
+      }
+    },
+    "Turn on Bluetooth": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth をオンにしてください"
+          }
+        }
+      }
+    },
+    "Turn on Live Activities": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティをオンにする"
+          }
+        }
+      }
+    },
+    "Turn on the %@ keyboard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ キーボードをオンにする"
+          }
+        }
+      }
+    },
+    "Type Japanese without switching apps (recommended)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本語を打てるようにする（おすすめ）"
+          }
+        }
+      }
+    },
+    "Typing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字入力"
+          }
+        }
+      }
+    },
+    "Typing is not allowed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字入力が許可されていません"
+          }
+        }
+      }
+    },
+    "Unknown command": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使えない命令です"
+          }
+        }
+      }
+    },
+    "Unlink": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除する"
+          }
+        }
+      }
+    },
+    "Unlink…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連携を解除…"
+          }
+        }
+      }
+    },
+    "Until stopped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止めるまで"
+          }
+        }
+      }
+    },
+    "Until “Stop” is pressed, the link cannot be undone or replaced.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「止める」を押すまで、解除や連携情報の取り込みはできません。"
+          }
+        }
+      }
+    },
+    "Until “Stop” is pressed, the link cannot be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「止める」を押すまで、解除はできません。"
+          }
+        }
+      }
+    },
+    "Use the iPhone upright": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone は縦向きで使います"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中"
+          }
+        }
+      }
+    },
+    "Waiting (127.0.0.1:%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中（127.0.0.1:%lld）"
+          }
+        }
+      }
+    },
+    "Waiting (not connected)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中（未接続）"
+          }
+        }
+      }
+    },
+    "Waiting for instructions": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指示を待っています"
+          }
+        }
+      }
+    },
+    "Waiting for the board to connect. Until then Muse can do nothing.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードがつながるのを待っています。それまで Muse は何もできません"
+          }
+        }
+      }
+    },
+    "Waiting until %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ まで待機"
+          }
+        }
+      }
+    },
+    "What is seen and sent": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見えるもの・送るもの"
+          }
+        }
+      }
+    },
+    "When everything is ready, press “Prepare and wait” on the first screen. If something does not work, see Details › Troubleshooting.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備ができたら、最初の画面で「準備して待機する」を押してください。うまくいかない時は、くわしく › うまくいかない時 を見てください。"
+          }
+        }
+      }
+    },
+    "When you finish speaking, it is sent.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話し終わると自動で送信します"
+          }
+        }
+      }
+    },
+    "When you finish speaking, it is sent. Press again to send right away.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話し終わると自動で送信します。もう一度押すと、すぐ送信します"
+          }
+        }
+      }
+    },
+    "While MuseDive is prepared and the board is connected, Muse can tap, swipe, type and open apps. Pressing “Stop” or turning the board off stops it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備が済んでボードがつながっている間、Muse はタップ・スワイプ・文字入力・アプリを開くことができます。「止める」を押すか、ボードの電源を切ると止まります。"
+          }
+        }
+      }
+    },
+    "While MuseDive waits, Muse can see this iPhone's screen and operate it. The round button only stops the conversation. When you are finished, press “Stop” in %@. With “Take instructions from Muse” off, MuseDive does not connect to Muse by itself while waiting; once a conversation connects, Muse can operate.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中は、Muse がこの iPhone の画面を見て操作できます。丸ボタンで止まるのは会話だけです。使い終わったら、%@ の「止める」を押してください。「Muse の指示を受ける」をオフにすると、待機中に自動でつなぎに行かなくなります。会話でつながれば、Muse は操作できます。"
+          }
+        }
+      }
+    },
+    "While MuseDive waits, Muse can see this iPhone's screen and operate it. The round button only stops the conversation. When you are finished, press “Stop” in %@. With “Take instructions from Muse” off, MuseDive does not connect to Muse by itself while waiting; once a conversation or the avatar connects, Muse can operate.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中は、Muse がこの iPhone の画面を見て操作できます。丸ボタンで止まるのは会話だけです。使い終わったら、%@ の「止める」を押してください。「Muse の指示を受ける」をオフにすると、待機中に自動でつなぎに行かなくなります。会話やアバターでつながれば、Muse は操作できます。"
+          }
+        }
+      }
+    },
+    "While connected, MuseDive asks for instructions only while waiting. It answers with one word (checked / not checked / not run) and never sends what is on the screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つないでいる間は、待機中だけ指示を取りに行きます。相手に返すのは「確認できた／できなかった／実行しなかった」の一語だけで、画面の内容は送りません。"
+          }
+        }
+      }
+    },
+    "While the avatar is out, the microphone stays open (the orange dot at the top of the screen).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバター表示中はマイクが開いたままです（画面上部のオレンジの点）。"
+          }
+        }
+      }
+    },
+    "While the screen is shared, each operation Muse asks for sends Muse the text read from the screen afterwards. When Muse asks, a picture of the screen goes too. Pictures sent may stay with Muse (the last one is also kept as a file on Muse's VM). No video is sent.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を共有している間、Muse の指示で操作するたびに、操作後の画面から読み取った文字を Muse に送ります。Muse が求めた時は画面の画像も送ります。送った画像は Muse の側に残ることがあります（最後の 1 枚は Muse の VM にファイルとしても置かれます）。動画は送りません。"
+          }
+        }
+      }
+    },
+    "With MuseDive's shortcut on AssistiveTouch's %@, one press starts talking from any app. It gets a ✓ once MuseDive has set it or it has been used.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MuseDive のショートカットを AssistiveTouch の %@ に割り当てると、どのアプリからでも押すだけで話せます。MuseDive が設定するか、一度使うと ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "With the avatar out, Muse's face floats over every app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アバターを出すと、どのアプリの上にも Muse の顔が浮かびます"
+          }
+        }
+      }
+    },
+    "With the board connected and AssistiveTouch on, %@ makes the round button and turns on its keyboard and Live Activities by itself: it opens Shortcuts and Settings and taps for you. Keep the iPhone unlocked and upright, and do not touch the screen until it is back here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードがつながり AssistiveTouch がオンなら、%@ が丸ボタンを作り、キーボードとライブアクティビティをオンにします。ショートカット App と設定 App を開いて、代わりにタップします。iPhone のロックを解除して縦向きにし、この画面に戻るまで画面に触れないでください。"
+          }
+        }
+      }
+    },
+    "With these display settings (language, text size and so on) the sharing button cannot be pressed automatically yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この表示の設定（言語・文字の大きさなど）では、まだ自動で押せません"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作中"
+          }
+        }
+      }
+    },
+    "Working on it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作中です"
+          }
+        }
+      }
+    },
+    "Write and try steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順を書いて試す"
+          }
+        }
+      }
+    },
+    "You: “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなた「%@」"
+          }
+        }
+      }
+    },
+    "Your voice goes to Muse and is not kept on this iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかけた声は Muse に送ります。この iPhone には残しません。"
+          }
+        }
+      }
+    },
+    "Your voice goes to Muse and is not kept on this iPhone. While the avatar is out, the microphone stays open (the orange dot at the top of the screen).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかけた声は Muse に送ります。この iPhone には残しません。アバターを出している間はマイクが開いたままです（画面上部のオレンジの点）。"
+          }
+        }
+      }
+    },
+    "Your voice goes to Muse, and one notice tells you when an operation ends. Nothing you say is kept on this iPhone. To talk with the round button, turn on %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声を Muse に届け、操作がおわった時に一度だけ知らせます。声はこの iPhone に保存しません。丸ボタンで話すには %@ をオンにしてください。"
+          }
+        }
+      }
+    },
+    "“%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」"
+          }
+        }
+      }
+    },
+    "“End” ends the conversation.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「やめる」で会話を終えます"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -17,7 +17,7 @@ struct ClickTestView: View {
             } label: {
                 VStack(spacing: 10) {
                     Image(systemName: tapped ? "checkmark.circle.fill" : "scope").font(.largeTitle)
-                    Text(tapped ? "届きました" : "ここを押します").font(.title2.bold())
+                    Text(tapped ? "It arrived" : "The click lands here").font(.title2.bold())
                 }
                 .foregroundStyle(tapped ? Color.black : Color.white)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -35,20 +35,20 @@ struct ClickTestView: View {
                 VStack(spacing: 16) {
                     Text(session.note).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("click-test-note")
-                    Button("クリックテストを始める") {
+                    Button("Start the click test") {
                         tapped = false; armed = true
                         session.clickTest(region: region) { tapped }
                     }
                     .buttonStyle(InstrumentKey(fill: Theme.hero))
                     .disabled(session.busy)
                     .accessibilityIdentifier("click-test-run")
-                    Text("準備がまだなら先に済ませてから、Cardputer が赤い四角の真ん中を 1 回だけ押します。届くと緑に変わります。")
+                    Text("After preparing first if needed, the board presses the middle of the red square once. It turns green when the click arrives.")
                         .font(.caption).foregroundStyle(Theme.ink2)
                 }
                 .padding(.bottom, 8)
             }
         }.padding(24).background(Theme.paper)
-        .navigationTitle("クリックテスト")
+        .navigationTitle("Click test")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

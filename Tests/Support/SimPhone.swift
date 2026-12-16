@@ -42,6 +42,7 @@ struct SimRandom: Sendable {
 
 enum SimApp: String, CaseIterable, Sendable {
     case settings = "Settings", chat = "Chat", appStore = "App Store", shelf = "Shelf", browser = "Browser"
+    case shortcuts = "Shortcuts"
     var name: String { rawValue }
     /// Spotlight compares letters and digits only: "AppStore" finds App Store.
     static func searchKey(_ text: String) -> String { text.lowercased().filter { $0.isLetter || $0.isNumber } }
@@ -52,17 +53,25 @@ enum SimScene: Equatable, Sendable { case home, spotlight, appSwitcher, app(SimA
 /// What a click on an area of the screen does.
 enum SimEffect: Equatable, Sendable {
     case nothing, openSearch, launch(SimApp), open(String), goBack, toggle(String), sendMessage, openWeb, pressKey, searchInApp
+    /// Settings: a switch that only its own knob turns, the answer to an alert, a choice from a list (page, row).
+    case flip(String), alertAnswer(allow: Bool), pick(String, String)
+    /// The app's page in Shortcuts (SimSetup.swift).
+    case runTalk, openMenu, dismissMenu, newShortcut, addToHome
 }
 
 struct SimTarget: Equatable, Sendable {
     let label: String
     let box: CGRect
     let effect: SimEffect
+    /// What a press of half a second and longer does; nil: the same as a click.
+    var hold: SimEffect? = nil
 }
 
 struct SimPatch: Equatable, Sendable {
     let box: CGRect
     let gray: UInt8
+    /// nil: as grey as `gray`.
+    var colour: SimColour? = nil
 }
 
 /// One screen as displayed: its text lines as the reader finds them (screen fractions, origin top-left), the areas a
@@ -79,8 +88,8 @@ struct SimScreen: Equatable, Sendable {
         lines.append(TextBox(line, CGRect(x: x, y: y, width: width, height: height)))
     }
 
-    mutating func patch(_ x: Double, _ y: Double, _ width: Double, _ height: Double, gray: UInt8) {
-        patches.append(SimPatch(box: CGRect(x: x, y: y, width: width, height: height), gray: gray))
+    mutating func patch(_ x: Double, _ y: Double, _ width: Double, _ height: Double, gray: UInt8, colour: SimColour? = nil) {
+        patches.append(SimPatch(box: CGRect(x: x, y: y, width: width, height: height), gray: gray, colour: colour))
     }
 
     mutating func target(_ label: String, _ x: Double, _ y: Double, _ width: Double, _ height: Double, _ effect: SimEffect) {
@@ -301,6 +310,14 @@ struct SimRow: Equatable, Sendable {
     /// A click changes a setting.
     var toggles = false
     var gapBefore = false
+    /// A switch at the right end that only a click on itself turns, as in iOS 27 (SimSetup.swift).
+    var switchOnly = false
+    /// Shown only while this switch is on.
+    var shownWhenOn: String? = nil
+    /// A section heading: text without a row under it.
+    var header = false
+    /// A click chooses this row as the value of the page (`SimSettings.picked`).
+    var picks = false
 }
 
 struct SimTile: Equatable, Sendable {
@@ -317,6 +334,10 @@ struct SimPage: Equatable, Sendable {
     var intro = [String]()
     var tiles = [SimTile]()
     var rows: [SimRow]
+    /// The back button's text; nil: an arrow only.
+    var backTitle: String? = nil
+    /// The Shortcuts library is listed at the end of the rows, each to be picked.
+    var listsLibrary = false
 }
 
 struct SimSettings: Sendable {
@@ -336,13 +357,22 @@ struct SimSettings: Sendable {
     /// Labels of the switches and tiles that are on. A click on one changes the picture as on the phone, where a
     /// switch is 51 x 31 pt.
     var switchedOn = Set<String>()
+    /// Names of the shortcuts in the Shortcuts library.
+    var library = [String]()
+    /// The value chosen on a page, by its title (Single-Tap: Open Menu); its row on the page before shows it.
+    var picked = [String: String]()
+    /// Switches that ask first, and the alert that is up.
+    var alerts = [String: SimAlert]()
+    var alert: SimAlert?
 
     var page: SimPage {
         let title = path.last ?? "Settings"
-        return pages[title] ?? SimPage(title: title, icons: false, rows: [
+        var page = pages[title] ?? SimPage(title: title, icons: false, rows: [
             SimRow(label: "Overview", opens: false, gapBefore: true), SimRow(label: "Options", opens: false),
             SimRow(label: "Learn More", opens: false),
         ])
+        if page.listsLibrary { page.rows += library.map { SimRow(label: $0, opens: false, picks: true) } }
+        return page
     }
 
     /// Points the page can be scrolled by before its last row reaches the bottom.
@@ -372,6 +402,7 @@ struct SimSettings: Sendable {
         }
         if path.count > 1 {
             screen.patch(0.045, 0.066, 0.06, 0.032, gray: 200)
+            if let back = page.backTitle { screen.text(back, 0.11, 0.075, 0.0205 * Double(back.count), 0.02) }
             screen.target("back", 0.03, 0.055, 0.11, 0.05, .goBack)
         }
         var top = Self.contentTop(page) - lift
@@ -392,22 +423,28 @@ struct SimSettings: Sendable {
             }
             top += Self.tilesHeight
         }
-        for row in page.rows {
+        for row in page.rows where row.shownWhenOn.map(switchedOn.contains) ?? true {
             if row.gapBefore { top += Self.groupGap }
             defer { top += Self.rowHeight }
             let textTop = top + 0.0208
             guard Self.visible.contains(textTop), Self.visible.contains(textTop + 0.02) else { continue }
+            if row.header || row.switchOnly || row.picks {
+                draw(row, of: page, top: top, on: &screen)
+                continue
+            }
             screen.patch(0.041, top, 0.918, Self.rowHeight, gray: 255)
             if page.icons { screen.patch(0.051, top + 0.011, 0.075, 0.039, gray: SimScreen.tint(row.label)) }
             screen.text(row.label, page.icons ? 0.164 : 0.082, textTop, 0.0205 * Double(row.label.count), 0.02)
             if row.toggles { screen.patch(0.8, top + 0.012, 0.13, 0.037, gray: switchedOn.contains(row.label) ? 96 : 214) }
-            if !row.detail.isEmpty {
-                let width = 0.0205 * Double(row.detail.count)
-                screen.text(row.detail, (row.toggles ? 0.78 : 0.92) - width, textTop, width, 0.02)
+            let detail = picked[row.label] ?? row.detail
+            if !detail.isEmpty {
+                let width = 0.0205 * Double(detail.count)
+                screen.text(detail, (row.toggles ? 0.78 : 0.92) - width, textTop, width, 0.02)
             }
             let effect: SimEffect = row.toggles ? .toggle(row.label) : row.opens ? .open(row.label) : .nothing
             screen.target(row.label, 0.041, top, 0.918, Self.rowHeight, effect)
         }
+        if let alert { alert.draw(on: &screen) }
         return screen
     }
 }
@@ -583,6 +620,8 @@ struct SimOptions: Sendable {
     var readingsLag = false
     /// The pointer resting on a line of text keeps the reader from seeing that line.
     var pointerHidesLabels = true
+    /// The capture measures no colour, so no switch can be read.
+    var coloursUnknown = false
 }
 
 /// Seconds. The defaults sit inside what the executor's waits were tuned for on the device.
@@ -633,6 +672,8 @@ struct SimFaults: Sendable {
 /// a switch); the rest nobody asked for.
 enum SimSideEffect: Equatable, Sendable {
     case typedInto(SimScene), returnInto(SimScene), messageSent, settingChanged(String), webOpened, keyTapped
+    /// The talk intent ran from its tile; a shortcut was made from the tile; the tile was put on the Home Screen.
+    case talkRan, shortcutCreated, addedToHomeScreen
 }
 
 /// One command as it was sent: where the pointer truly was and what the screen showed at that moment.
@@ -668,6 +709,7 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
     var timing = SimTiming()
     var faults = SimFaults()
     var settings = SimSettings()
+    var shortcuts = SimShortcuts()
     var pointer = SimPointer()
     /// What sits unsent in the chat app's text field.
     var chatDraft = "On my way"
@@ -719,7 +761,14 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
         case .app(.shelf): return .shelf(searching: shelf.searching, typed: shelf.typed)
         case .app(.appStore): return .appStore()
         case .app(.browser): return .browser()
+        case .app(.shortcuts): return shortcuts.screen(library: settings.library)
         }
+    }
+
+    /// The app opens a page of Settings (its settings link): Settings comes up showing `path`.
+    func openSettings(on path: [String]) {
+        settings.path = path
+        launch(.settings)
     }
 
     /// The clicks that reached the phone.
@@ -801,6 +850,9 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
             if words[0] == "flick" { gesture(from: from, to: pointer.position) }
         case "click" where words.count == 1:
             click()
+        case "press_for" where words.count == 2:
+            guard let ms = Int(words[1]), ms > 0 else { throw SimRefusal.malformed }
+            hold(for: ms)
         case "key" where command == "key cmd+space":
             pass(timing.radio)
             // Measured: the shortcut opens Spotlight on the Home Screen and does nothing inside apps.
@@ -853,6 +905,8 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
             schedule(.pop, in: timing.pageTurn)
         case .app(.shelf) where shelf.searching:
             shelf = (false, "")
+        case .app(.shortcuts) where shortcuts.editorOpen:
+            shortcuts.editorOpen = false
         default: break
         }
     }
@@ -876,6 +930,16 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
         schedule(.tap(target?.effect ?? .nothing), in: timing.tapHold)
     }
 
+    /// The board holds the button down for `ms` and lets go by itself. Measured: iOS takes half a second and more
+    /// for a long press. A move before the release drags instead, and nothing is pressed.
+    private func hold(for ms: Int) {
+        let target = screen.target(at: SimMetrics.fraction(pointer.position))
+        sent[sent.count - 1].hit = target
+        pass(timing.radio)
+        let effect = ms >= 500 ? target?.hold ?? target?.effect : target?.effect
+        schedule(.tap(effect ?? .nothing), in: Double(ms) / 1000)
+    }
+
     private func dropUnfinishedTap() {
         pending.removeAll { if case .tap = $0.change { return true } else { return false } }
     }
@@ -894,6 +958,8 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
         case .openWeb: openWeb()
         case .pressKey: sideEffects.append(.keyTapped)
         case .searchInApp: shelf.searching = true
+        case .flip, .alertAnswer, .pick: sideEffects += settings.press(effect)
+        case .runTalk, .openMenu, .dismissMenu, .newShortcut, .addToHome: sideEffects += shortcuts.press(effect, library: &settings.library)
         }
     }
 
@@ -970,6 +1036,13 @@ final class SimPhone: PilotHands, PilotEyes, PilotClock {
     var alive: Bool { captureEnds.map { now < $0 } ?? true }
 
     func want(_ labels: Set<String>) { wanted = labels }
+
+    func colour(in rect: CGRect, newerThan stamp: Double, timeout: Double) async -> ScreenColour? {
+        let frameAt = max(now, stamp + timing.frameInterval)
+        guard alive, !options.coloursUnknown, frameAt <= now + timeout else { pass(timeout); return nil }
+        pass(until: frameAt)
+        return alive ? screen.colour(in: rect) : nil
+    }
 
     func latest() -> ScreenReading? { alive ? handedOut.map(reading) : nil }
 

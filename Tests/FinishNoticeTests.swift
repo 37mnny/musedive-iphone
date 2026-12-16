@@ -1,18 +1,25 @@
 import Foundation
 
-let forbidden = ["完了", "Done", "OK", "キャンセル", "開く", "許可", "設定", "検索", "Adv Pilot", "AgentFlick", "MuseDive"]
+// The pilot may read a notice still on screen: it must hold nothing it could take for a system button or for the app
+// being in front, in English or in Japanese.
+let forbidden = ["Done", "OK", "Cancel", "Open", "Allow", "Settings", "Search", "完了", "キャンセル", "開く", "許可", "設定", "検索",
+                 "Adv Pilot", "AgentFlick", "MuseDive"]
 let labels = Set(forbidden.map { ScreenText.fold(ScreenText.withoutEdgeSymbols($0)) })
 for ok in [false, true] {
     let text = FinishNotice.text(ok: ok)
-    expectEqual(text.title, ok ? "できたよ ✓" : "とまったよ ✕")
+    expectEqual(text.title, ok ? "All set ✓" : "It stopped ✕")
     expectEqual(text.title, AgentFace.resultCaption(ok: ok))
-    expectEqual(text.body, ok ? "Muse の操作がおわりました" : "Muse の操作が止まりました")
-    for line in [text.title, text.body] {
+    expectEqual(text.body, ok ? "Muse has finished" : "Muse's operation stopped")
+    expectEqual(Catalog.japanese(text.title), ok ? "できたよ ✓" : "とまったよ ✕")
+    expectEqual(Catalog.japanese(text.body), ok ? "Muse の操作がおわりました" : "Muse の操作が止まりました")
+    for line in [text.title, text.body, Catalog.japanese(text.title) ?? "", Catalog.japanese(text.body) ?? ""] {
         expect(!line.lowercased().contains("adv pilot") && !line.lowercased().contains("agentflick") && !line.lowercased().contains("musedive"))
         for part in [line] + line.split(separator: " ").map(String.init) {
-            expect(!forbidden.contains(part))
-            expect(!labels.contains(ScreenText.fold(ScreenText.withoutEdgeSymbols(part))))
+            expect(!forbidden.contains(part), part)
+            expect(!labels.contains(ScreenText.fold(ScreenText.withoutEdgeSymbols(part))), part)
         }
+        // Japanese runs words together, so a label inside a longer run still counts.
+        for word in forbidden where !word.unicodeScalars.allSatisfy(\.isASCII) { expect(!line.contains(word), "\(line): \(word)") }
     }
 }
 
@@ -86,8 +93,8 @@ expectEqual(told.title, "Muse")
 expectEqual(told.body, "パスワードの入力が必要です。 設定を開いてください", "markdown marks and line breaks go")
 expectEqual(FinishNotice.text(ok: true, reply: "# 結果\n`App Store` で  `入手` を押しました").body,
             "結果 App Store で 入手 を押しました")
-expectEqual(FinishNotice.text(ok: false, reply: "  \n ").title, "とまったよ ✕", "nothing said: the plain result")
-expectEqual(FinishNotice.text(ok: true, reply: nil).title, "できたよ ✓")
+expectEqual(FinishNotice.text(ok: false, reply: "  \n ").title, AgentFace.resultCaption(ok: false), "nothing said: the plain result")
+expectEqual(FinishNotice.text(ok: true, reply: nil).title, AgentFace.resultCaption(ok: true))
 let longMessage = FinishNotice.text(ok: true, reply: String(repeating: "あ", count: 300)).body
 expectEqual(longMessage.count, FinishNotice.messageLength)
 expect(longMessage.hasSuffix("…"), "a long message is cut where the banner can still show it")

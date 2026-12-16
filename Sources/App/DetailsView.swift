@@ -29,84 +29,91 @@ struct DetailsView: View {
         List {
             Group {
                 Section {
-                    status("Cardputer", link.hid, link.hid ? "つながっています" : "つながっていません", link.label)
-                    status("画面の共有", screen.isSharing, screen.isSharing ? "共有しています" : "共有していません", screen.message)
-                    status("ポインタ合わせ", session.calibration != nil, session.calibration == nil ? "まだです" : "合っています")
+                    status("Board", link.hid, link.hid ? "Connected" : "Not connected", link.label)
+                    status("Screen sharing", screen.isSharing, screen.isSharing ? "Sharing" : "Not sharing", screen.message)
+                    status("Pointer", session.calibration != nil, session.calibration == nil ? "Not lined up yet" : "Lined up")
                     status("Muse", muse.connected, muse.summaryText, muse.status)
-                    status("キーボード", keyboard.extensionSeen, keyboard.extensionSeen ? "使えます" : "まだ使っていません", keyboard.lastStatus)
-                } header: { heading("01  status   いまの様子") } footer: { Text("小さい文字は、うまく動かない時の手がかりです。").foregroundStyle(Theme.ink2) }
+                    status("Keyboard", keyboard.extensionSeen, keyboard.extensionSeen ? "Ready to use" : "Not used yet", keyboard.statusText)
+                } header: { heading("01  status", "Right now") } footer: { Text("The small print gives clues when something does not work.").foregroundStyle(Theme.ink2) }
                 Section {
-                    NavigationLink("クリックテスト", value: HomeRoute.clickTest).disabled(active)
+                    NavigationLink("Click test", value: HomeRoute.clickTest).disabled(active)
                     Button {
                         route = []
                         session.runLocally(PilotSession.batteryPlan)
-                    } label: { ActionRow("バッテリー画面を開く") }.accessibilityIdentifier("run-battery").disabled(active)
-                    DisclosureGroup("うまくいかない時") {
-                        Text("iPhone は縦向きで使います")
-                        Text("自動ロックを長めにすると、待っている間に画面がロックされず、共有が止まりません")
-                        Text("\(SystemPath.text(.assistiveTouch)) はオン、\(SystemPath.text(.dwell)) はオフにします")
+                    } label: { ActionRow("Show the Battery screen") }.accessibilityIdentifier("run-battery").disabled(active)
+                    DisclosureGroup("Troubleshooting") {
+                        Text("Use the iPhone upright")
+                        Text("A longer Auto-Lock keeps the screen from locking while MuseDive waits, so sharing does not stop")
+                        Text("Keep \(SystemPath.text(.assistiveTouch)) on and \(SystemPath.text(.dwell)) off")
                         Text(SetupView.pasteHelp)
-                        Text("ポインタがずれる時は「ポインタを合わせ直す」を押します")
+                        Text("If the pointer is off, press “Line up the pointer again”")
                     }
-                } header: { heading("02  test   確かめる") } footer: {
-                    Text("Cardputer で設定アプリのバッテリー画面を開いて、動きを確かめます。").foregroundStyle(Theme.ink2)
+                } header: { heading("02  test", "Check") } footer: {
+                    Text("The board opens the Battery screen in Settings to check that everything works.").foregroundStyle(Theme.ink2)
                 }
                 options
                 Section {
-                    Text("画面を共有している間、Muse の指示で操作するたびに、操作後の画面から読み取った文字を Muse に送ります。Muse が求めた時は画面の画像も送ります。送った画像は Muse の側に残ることがあります（最後の 1 枚は Muse の VM にファイルとしても置かれます）。動画は送りません。")
-                    Text("準備が済んで Cardputer がつながっている間、Muse はタップ・スワイプ・文字入力・アプリを開くことができます。「止める」を押すか、Cardputer の電源を切ると止まります。")
-                    Text("Muse は送信や購入のボタンも押せます。それを自動で止める仕組みはありません。")
-                    Text("同じ Muse に話しかけられる人は、ほかの端末（Muse アプリやスタックチャン）からでもこの iPhone を操作できます。")
-                    Text("キーボードで打てない時は、文字をクリップボードに入れて貼り付けます。その時、それまでのクリップボードの中身は消えます。")
-                    Text("キーボードの連携には認証がありません。待機中は、同じ iPhone のほかのアプリが、これから入力する文字を読めます。")
-                    Text("話しかけた声は Muse に送ります。この iPhone には残しません。" + (AgentBubble.offered ? "アバターを出している間はマイクが開いたままです（画面上部のオレンジの点）。" : ""))
-                } header: { heading("05  privacy   見えるもの・送るもの") }.font(.subheadline)
+                    Text("While the screen is shared, each operation Muse asks for sends Muse the text read from the screen afterwards. When Muse asks, a picture of the screen goes too. Pictures sent may stay with Muse (the last one is also kept as a file on Muse's VM). No video is sent.")
+                    Text("While MuseDive is prepared and the board is connected, Muse can tap, swipe, type and open apps. Pressing “Stop” or turning the board off stops it.")
+                    Text("Muse can also press send and buy buttons. Nothing stops that automatically.")
+                    Text("Anyone who can talk to the same Muse can operate this iPhone, from other devices too (the Muse app, Stack-chan).")
+                    Text("Text the keyboard cannot type is pasted through the clipboard, which replaces what was on the clipboard.")
+                    Text("The keyboard link has no authentication. While MuseDive waits, other apps on this iPhone can read the text about to be typed.")
+                    AgentBubble.offered ? Text("Your voice goes to Muse and is not kept on this iPhone. While the avatar is out, the microphone stays open (the orange dot at the top of the screen).")
+                        : Text("Your voice goes to Muse and is not kept on this iPhone.")
+                } header: { heading("05  privacy", "What is seen and sent") }.font(.subheadline)
                 Section {
-                    if session.history.isEmpty { Text("まだありません").foregroundStyle(Theme.ink2) }
+                    if session.history.isEmpty { Text("Nothing yet").foregroundStyle(Theme.ink2) }
                     ForEach(session.history.prefix(20)) { RecordRow(record: $0) }
-                } header: { heading("06  history   これまでの操作") }
-                Section { NavigationLink("手順を書いて試す", value: HomeRoute.planEditor) } header: { heading("07  developer   開発用") }
+                } header: { heading("06  history", "Past operations") }
+                Section { NavigationLink("Write and try steps", value: HomeRoute.planEditor) } header: { heading("07  developer", "For developers") }
                 Section {
                     let info = Bundle.main.infoDictionary
-                    Text("\(AppName.full) \(info?["CFBundleShortVersionString"] as? String ?? "")（\(info?["CFBundleVersion"] as? String ?? "")）")
+                    Text(verbatim: "\(AppName.full) \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))")
                     Text(MuseLinkView.nameNotice)
-                } header: { heading("08  about   このアプリについて") }
+                } header: { heading("08  about", "About this app") }
             }.listRowBackground(Theme.surface).listRowSeparatorTint(Theme.hairline)
         }
         .listStyle(.insetGrouped).tint(Theme.ink).scrollContentBackground(.hidden).background(Theme.paper)
-        .navigationTitle("くわしく")
+        .navigationTitle("Details")
     }
 
     @ViewBuilder private var options: some View {
         Section {
-            Picker("待つ時間", selection: $session.waitSeconds) {
-                Text("90 秒").tag(90)
-                Text("10 分").tag(600)
-                Text("止めるまで").tag(0)
+            Picker("How long to wait", selection: $session.waitSeconds) {
+                Text("90 s").tag(90)
+                Text("10 min").tag(600)
+                Text("Until stopped").tag(0)
             }
-            Toggle("Muse の指示を受ける", isOn: $session.listenToMuse).tint(Theme.signal)
-            Toggle("Cardputer からの指示を受ける", isOn: $session.listenToBoard).tint(Theme.signal)
-            if hasBridge { Toggle("連携サービスの指示を受ける", isOn: $session.listenToBridge).tint(Theme.signal) }
-        } header: { heading("03  wait   待ち方") } footer: {
-            Text("待機中は、Muse がこの iPhone の画面を見て操作できます。丸ボタンで止まるのは会話だけです。使い終わったら、\(AppName.display) の「止める」を押してください。「Muse の指示を受ける」をオフにすると、待機中に自動でつなぎに行かなくなります。\(AgentBubble.offered ? "会話やアバター" : "会話")でつながれば、Muse は操作できます。").foregroundStyle(Theme.ink2)
+            Toggle("Take instructions from Muse", isOn: $session.listenToMuse).tint(Theme.signal)
+            Toggle("Take instructions from the board", isOn: $session.listenToBoard).tint(Theme.signal)
+            if hasBridge { Toggle("Take instructions from the linked service", isOn: $session.listenToBridge).tint(Theme.signal) }
+        } header: { heading("03  wait", "How to wait") } footer: {
+            Group {
+                if AgentBubble.offered {
+                    Text("While MuseDive waits, Muse can see this iPhone's screen and operate it. The round button only stops the conversation. When you are finished, press “Stop” in \(AppName.display). With “Take instructions from Muse” off, MuseDive does not connect to Muse by itself while waiting; once a conversation or the avatar connects, Muse can operate.")
+                } else {
+                    Text("While MuseDive waits, Muse can see this iPhone's screen and operate it. The round button only stops the conversation. When you are finished, press “Stop” in \(AppName.display). With “Take instructions from Muse” off, MuseDive does not connect to Muse by itself while waiting; once a conversation connects, Muse can operate.")
+                }
+            }.foregroundStyle(Theme.ink2)
         }.disabled(active)
         Section {
-            NavigationLink(value: HomeRoute.setup) { LabeledContent("はじめの設定", value: "\(progress.doneCount) / \(progress.total)") }
-            NavigationLink("Muse とつなぐ", value: HomeRoute.museLink)
-            if hasBridge { NavigationLink("連携サービス", value: HomeRoute.bridge) }
+            NavigationLink(value: HomeRoute.setup) { LabeledContent { Text(verbatim: "\(progress.doneCount) / \(progress.total)") } label: { Text("Setup") } }
+            NavigationLink("Connect Muse", value: HomeRoute.museLink)
+            if hasBridge { NavigationLink("Linked service", value: HomeRoute.bridge) }
             Button {
                 route = []
                 session.recalibrate()
-            } label: { ActionRow("ポインタを合わせ直す") }.accessibilityIdentifier("recalibrate").disabled(active)
-            Button(action: SetupWatcher.openSettings) { ActionRow("設定アプリで \(AppName.display) を開く") }
-        } header: { heading("04  setup   設定") }
+            } label: { ActionRow("Line up the pointer again") }.accessibilityIdentifier("recalibrate").disabled(active)
+            Button(action: SetupWatcher.openSettings) { ActionRow("Open \(AppName.display) in Settings") }
+        } header: { heading("04  setup", "Setup") }
     }
 
-    private func heading(_ text: String) -> some View {
-        Text(text).font(Theme.mono).foregroundStyle(Theme.ink2).textCase(nil)
+    private func heading(_ code: String, _ title: LocalizedStringKey) -> some View {
+        SectionHeading(code: code, title: title)
     }
 
-    private func status(_ name: String, _ ok: Bool, _ message: String, _ raw: String? = nil) -> some View {
+    private func status(_ name: LocalizedStringKey, _ ok: Bool, _ message: LocalizedStringKey, _ raw: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: Theme.Space.s) {
                 LED(color: Theme.listen, lit: ok).accessibilityHidden(true)

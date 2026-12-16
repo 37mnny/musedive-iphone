@@ -11,13 +11,15 @@ final class AgentBubble: NSObject, ObservableObject {
     /// The home screen and the shortcut bring the agent up only while this is true. Off: talking through the window
     /// stopped working on the device, so it is set aside and the code kept for a return.
     static let offered = false
-    static let restingStatus = "アバターを出すと、どのアプリの上にも Muse の顔が浮かびます"
-    static let floatingStatus = "浮かんでいます。窓をタップして ⏸ を押すと話しかけ、もう一度押すと送ります。窓は画面の端へ寄せると隠れます"
+    static var restingStatus: String { String(localized: "With the avatar out, Muse's face floats over every app.") }
+    static var floatingStatus: String {
+        String(localized: "Floating. Tap the window and press ⏸ to talk, and again to send. Push the window to the screen edge to hide it.")
+    }
 
     /// Asked for: the microphone is held open, and the window is up or comes up when the user leaves the app.
     @Published private(set) var active = false
     @Published private(set) var floating = false
-    @Published private(set) var status = restingStatus
+    @Published private(set) var status = AgentBubble.restingStatus
     let view = AgentLayerView()
     private unowned let session: PilotSession
     private unowned let talker: TalkController
@@ -96,18 +98,18 @@ final class AgentBubble: NSObject, ObservableObject {
             return
         }
         guard AVPictureInPictureController.isPictureInPictureSupported() else {
-            status = "この iPhone ではアバターを出せません（ピクチャ・イン・ピクチャが使えません）"
+            status = String(localized: "This iPhone cannot show the avatar (Picture in Picture is not available)")
             return
         }
         guard await VoiceRecorder.permitted() else {
-            status = "マイクが許可されていません。\(SystemPath.text(.appMicrophone)) をオンにしてください"
+            status = String(localized: "The microphone is not allowed. Turn on \(SystemPath.text(.appMicrophone)).")
             return
         }
         active = true
         TalkAudio.holdOpen = true
         guard talker.keepMicOpen() else {
             hide()
-            status = "マイクを開けませんでした"
+            status = String(localized: "Could not open the microphone")
             return
         }
         startFrames()
@@ -115,7 +117,7 @@ final class AgentBubble: NSObject, ObservableObject {
         await prepareThenFloat()
     }
 
-    /// The preparation went away while the agent was up (the Cardputer or the screen sharing stopped). The window
+    /// The preparation went away while the agent was up (the board or the screen sharing stopped). The window
     /// steps aside during the pointer adjustment by itself (stepAside).
     func prepareAgain() async {
         guard active, !talker.preparedHere, !session.busy else { return }
@@ -161,7 +163,7 @@ final class AgentBubble: NSObject, ObservableObject {
         (stepping, restoring) = (false, false)
         IntentTrace.note("bubble landed restored=\(restored ? 1 : 0) stepped=\(stepped ? 1 : 0)")
         guard active, !stepped else { return }
-        if restored { status = "アプリに戻りました。ホーム画面やほかのアプリへ移ると、またアバターが出ます" } else { hide() }
+        if restored { status = String(localized: "Back in the app. The avatar comes up again when you go to the Home Screen or another app.") } else { hide() }
     }
 
     func failedToFloat(_ reason: String) {
@@ -169,11 +171,11 @@ final class AgentBubble: NSObject, ObservableObject {
         switch AgentStart.afterRefusal(triedAgain: triedAgain) {
         case .retryWhenActive:
             triedAgain = true
-            status = "もう一度アバターを出しています"
+            status = String(localized: "Bringing the avatar up again")
             if UIApplication.shared.applicationState == .active { floatAgain(after: .seconds(1)) } else { retryWhenActive = true }
         case .giveUp:
             hide()
-            status = "アバターを出せませんでした: \(reason)"
+            status = String(localized: "Could not show the avatar: \(reason)")
         }
     }
 
@@ -196,7 +198,7 @@ final class AgentBubble: NSObject, ObservableObject {
             if !session.busy {
                 // Something else that had the session (a click test, a run) is over: now this preparation.
                 guard !askedForIt else { break }
-                status = "準備しています。終わるとアバターが出ます"
+                status = String(localized: "Preparing. The avatar comes up when it is done.")
                 session.prepareAndWait()
                 askedForIt = true
             }
@@ -205,14 +207,14 @@ final class AgentBubble: NSObject, ObservableObject {
         guard active else { return }
         guard talker.preparedHere else {
             hide()
-            status = "準備できませんでした: \(session.note)"
+            status = String(localized: "Could not prepare: \(session.note)")
             return
         }
         if session.muse.paired, !session.muse.connected { session.muse.connect() }
         triedAgain = false
         await floatWhenSteady()
         if active, !floating, !retryWhenActive, !triedAgain {
-            status = "準備できました。ホーム画面やほかのアプリへ移ると、アバターが出ます"
+            status = String(localized: "Ready. The avatar comes up when you go to the Home Screen or another app.")
         }
     }
 
@@ -222,7 +224,7 @@ final class AgentBubble: NSObject, ObservableObject {
         guard active, !floating, !floatPending else { return }
         floatPending = true
         defer { floatPending = false }
-        if UIApplication.shared.applicationState != .active { status = "共有のシートの外をタップすると、アバターが出ます" }
+        if UIApplication.shared.applicationState != .active { status = String(localized: "Tap outside the sharing sheet and the avatar comes up") }
         guard await Self.untilSteadyActive(while: { [weak self] in self?.active == true && self?.floating == false },
                                            ready: { [weak self] in self?.mayFloat == true }) else {
             didNotFloat()
@@ -248,7 +250,7 @@ final class AgentBubble: NSObject, ObservableObject {
         if UIApplication.shared.applicationState != .active {
             retryWhenActive = true
         } else if talker.preparedHere {
-            status = "準備できました。ホーム画面やほかのアプリへ移ると、アバターが出ます"
+            status = String(localized: "Ready. The avatar comes up when you go to the Home Screen or another app.")
         }
     }
 
@@ -319,8 +321,8 @@ final class AgentBubble: NSObject, ObservableObject {
         case .needsApp:
             notice = (AgentFace.needsAppNotice, Date().addingTimeInterval(5))
             status = talker.preparedHere
-                ? "マイクが止まりました（電話や Siri のあと）。アプリを開くと戻ります"
-                : "準備が切れています。「準備し直す」を押してください"
+                ? String(localized: "The microphone stopped (after a call or Siri). Opening the app brings it back.")
+                : String(localized: "Preparation has run out. Press “Prepare again”.")
         }
         playbackStale = false
         pip?.invalidatePlaybackState()

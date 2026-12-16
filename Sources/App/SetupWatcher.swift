@@ -24,8 +24,10 @@ final class SetupWatcher: ObservableObject {
         default: .unknown
         }
         p.roundButtonUsed = defaults.bool(forKey: SetupProgress.Key.roundButtonUsed)
-        p.cardputerSeen = defaults.bool(forKey: SetupProgress.Key.cardputerSeen)
+        p.boardSeen = defaults.bool(forKey: SetupProgress.Key.boardSeen)
         p.keyboardSeen = defaults.bool(forKey: SetupProgress.Key.keyboardSeen)
+        p.roundButtonAssigned = defaults.bool(forKey: SetupProgress.Key.roundButtonAssigned)
+        p.keyboardEnabled = defaults.bool(forKey: SetupProgress.Key.keyboardEnabled)
         progress = p
         Task {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
@@ -40,8 +42,8 @@ final class SetupWatcher: ObservableObject {
     func update(paired: Bool, hid: Bool, keyboard: Bool) {
         progress.musePaired = paired
         if hid {
-            defaults.set(true, forKey: SetupProgress.Key.cardputerSeen)
-            progress.cardputerSeen = true
+            defaults.set(true, forKey: SetupProgress.Key.boardSeen)
+            progress.boardSeen = true
         }
         if keyboard {
             defaults.set(true, forKey: SetupProgress.Key.keyboardSeen)

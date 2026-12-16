@@ -1,0 +1,126 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "All set ✓": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "できたよ ✓"
+          }
+        }
+      }
+    },
+    "Answering": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答えています"
+          }
+        }
+      }
+    },
+    "Go to the app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開いてね"
+          }
+        }
+      }
+    },
+    "It stopped ✕": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とまったよ ✕"
+          }
+        }
+      }
+    },
+    "Listening (⏸ sends)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞いてるよ（⏸ で送る）"
+          }
+        }
+      }
+    },
+    "Microphone level": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイク音量"
+          }
+        }
+      }
+    },
+    "Preparing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備しています"
+          }
+        }
+      }
+    },
+    "Press ⏸ to talk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏸ で話しかけてね"
+          }
+        }
+      }
+    },
+    "Sending": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送っています"
+          }
+        }
+      }
+    },
+    "Speak": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話して"
+          }
+        }
+      }
+    },
+    "Thinking": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "考えています"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作中"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

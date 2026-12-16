@@ -109,9 +109,9 @@ extension PhoneController {
                 return result
             }
             return typingFailure(stage, withdrawn && inputFailed
-                ? "Sending the keyboard switch over Bluetooth HID failed before the \(AppName.display) keyboard picked up the text. Check the Cardputer connection."
+                ? "Sending the keyboard switch over Bluetooth HID failed before the \(AppName.display) keyboard picked up the text. Check the ESP32 board connection."
                 : withdrawn
-                ? "The \(AppName.display) keyboard did not pick up the text. 設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加 → \(AppName.display) → フルアクセスを許可"
+                ? "The \(AppName.display) keyboard did not pick up the text. Turn it on in Settings › Apps › \(AppName.display) › Keyboards: \(AppName.display) and Allow Full Access."
                 : ack?.inserted == false ? "The \(AppName.display) keyboard skipped insertion before typing."
                 : "keyboard_ext insertion unconfirmed. Check the field before retrying. No fallback attempted.", details)
         }

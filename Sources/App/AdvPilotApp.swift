@@ -99,6 +99,15 @@ enum Autorun {
                 log("DONE")
                 return
             }
+            if spec == "setup" {
+                // "Let MuseDive set up the rest" from the setup screen's state as it is; results are task names and codes.
+                session.setUpByItself()
+                while session.busy || session.selfSetup.running { await session.clock.sleep(0.2) }
+                for task in SelfSetup.order { log("task \(task.rawValue) \(session.selfSetup.state(of: task))") }
+                for line in session.trace { log("trace \(line)") }
+                log("DONE")
+                return
+            }
             if spec == "wait" {
                 session.waitSeconds = 0
                 session.prepareAndWait()

@@ -134,20 +134,20 @@ enum MuseCallProbe {
         var text: String {
             switch self {
             case .available(let ack):
-                return ack ? "使えます。通話が始まったので、すぐに切りました。"
-                    : "通話が始まりました。すぐに切断を求めましたが、終了の確認は取れませんでした。"
+                return ack ? String(localized: "Calls work. A call started and was hung up right away.")
+                    : String(localized: "A call started. It was asked to hang up right away, but the end was not confirmed.")
             case .notDeployed(let code):
-                return "まだ使えません（Muse が通話を受け付けていません。404\(suffix(code))）。音声メッセージの会話はこれまでどおり使えます。"
-            case .refused(let status, let code): return "Muse が通話を受け付けませんでした（\(status)\(suffix(code))）。"
-            case .reset(let code): return "Muse が通話を断りました（reset_\(code)）。"
+                return String(localized: "Not available yet (Muse does not take calls: 404\(suffix(code))). Talking with voice messages works as before.")
+            case .refused(let status, let code): return String(localized: "Muse did not take the call (\(status)\(suffix(code))).")
+            case .reset(let code): return String(localized: "Muse turned the call down (reset_\(Int(code))).")
             case .failed(let code):
-                let detail = clean(code).map { "（\($0)）" } ?? ""
-                return "受付は通りましたが、通話は始まりませんでした\(detail)。"
-            case .unconfirmed: return "受付は通りましたが、通話が始まるかは確かめられませんでした。"
-            case .noAnswer: return "Muse から通話の返事がありませんでした。"
-            case .needsWaitOnce: return "認証の更新が必要です。上の「つながるか確かめる」を押し、つながってからもう一度お試しください。"
-            case .cannotConnect(let reason): return reason == "busy" ? "通話を確認中です。" : "Muse に接続できませんでした。"
-            case .notPaired: return "先に Muse と連携してください。"
+                guard let detail = clean(code) else { return String(localized: "The request went through, but the call did not start.") }
+                return String(localized: "The request went through, but the call did not start (\(detail)).")
+            case .unconfirmed: return String(localized: "The request went through, but whether the call starts could not be confirmed.")
+            case .noAnswer: return String(localized: "Muse did not answer the call.")
+            case .needsWaitOnce: return String(localized: "The sign-in needs renewing. Press “Check the connection” above, and try again once connected.")
+            case .cannotConnect(let reason): return reason == "busy" ? String(localized: "Already checking calls.") : String(localized: "Could not connect to Muse.")
+            case .notPaired: return String(localized: "Connect Muse first.")
             }
         }
 

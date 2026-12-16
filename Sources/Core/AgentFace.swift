@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where one spoken turn is ("話しかける"): shared by the in-app button, the shortcut and the floating agent.
+/// Where one spoken turn is ("Talk"): shared by the in-app button, the shortcut and the floating agent.
 enum TalkPhase: String, Codable, Sendable, CaseIterable {
     case idle
     case preparing
@@ -42,11 +42,23 @@ struct AgentFace: Equatable, Sendable {
     var result: Bool?
     var resultID: Double?
 
-    static let working = AgentFace(mood: .working, eyeOpen: 1, mouthOpen: 0.1, ring: 1, caption: "操作中")
+    static let working = AgentFace(mood: .working, eyeOpen: 1, mouthOpen: 0.1, ring: 1, caption: String(localized: "Working"))
 
     // No button's label even without the symbol: the pilot drops symbols at a label's edges (withoutEdgeSymbols).
     static func resultCaption(ok: Bool) -> String {
-        ok ? "できたよ ✓" : "とまったよ ✕"
+        ok ? resultCaptions.ok : resultCaptions.failed
+    }
+    private static let resultCaptions = (ok: String(localized: "All set ✓"), failed: String(localized: "It stopped ✕"))
+
+    // Looked up once: a face is made for every frame, and iOS restarts the app when its language changes.
+    private enum Caption {
+        static let answering = String(localized: "Answering")
+        static let talk = String(localized: "Press ⏸ to talk")
+        static let needsApp = String(localized: "Go to the app")
+        static let preparing = String(localized: "Preparing")
+        static let listening = String(localized: "Listening (⏸ sends)")
+        static let sending = String(localized: "Sending")
+        static let thinking = String(localized: "Thinking")
     }
 
     /// One blink every `blinkEvery` seconds, eyes shut for `blinkLength` of it.
@@ -61,23 +73,23 @@ struct AgentFace: Equatable, Sendable {
         let turn = time.truncatingRemainder(dividingBy: 1.5) / 1.5
         if speaking || phase == .answering {
             let flap = speaking ? abs(sin(time * .pi * speakingFlaps)) : 0
-            return AgentFace(mood: .speaking, eyeOpen: open, mouthOpen: 0.2 + 0.7 * flap, ring: 0, caption: "答えています")
+            return AgentFace(mood: .speaking, eyeOpen: open, mouthOpen: 0.2 + 0.7 * flap, ring: 0, caption: Caption.answering)
         }
         switch phase {
         case .idle:
             return ready
-                ? AgentFace(mood: .resting, eyeOpen: open, mouthOpen: 0.1, ring: 0, caption: "⏸ で話しかけてね")
-                : AgentFace(mood: .sleepy, eyeOpen: 0.35, mouthOpen: 0.05, ring: 0, caption: "アプリを開いてね")
+                ? AgentFace(mood: .resting, eyeOpen: open, mouthOpen: 0.1, ring: 0, caption: Caption.talk)
+                : AgentFace(mood: .sleepy, eyeOpen: 0.35, mouthOpen: 0.05, ring: 0, caption: Caption.needsApp)
         case .preparing:
-            return AgentFace(mood: .thinking, eyeOpen: open, mouthOpen: 0.05, ring: turn, caption: "準備しています", preparing: true)
+            return AgentFace(mood: .thinking, eyeOpen: open, mouthOpen: 0.05, ring: turn, caption: Caption.preparing, preparing: true)
         case .listening:
             return AgentFace(mood: .listening, eyeOpen: 1, mouthOpen: 0.15, ring: min(1, max(0, level)),
-                             caption: "聞いてるよ（⏸ で送る）")
+                             caption: Caption.listening)
         case .sending, .thinking:
             return AgentFace(mood: .thinking, eyeOpen: open, mouthOpen: 0.05, ring: turn,
-                             caption: phase == .sending ? "送っています" : "考えています")
+                             caption: phase == .sending ? Caption.sending : Caption.thinking)
         case .answering:
-            return AgentFace(mood: .speaking, eyeOpen: open, mouthOpen: 0.2, ring: 0, caption: "答えています")
+            return AgentFace(mood: .speaking, eyeOpen: open, mouthOpen: 0.2, ring: 0, caption: Caption.answering)
         }
     }
 }

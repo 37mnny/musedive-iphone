@@ -2,9 +2,12 @@ import Foundation
 import CoreGraphics
 
 extension PlanExecutor {
+    enum Press: Equatable, Sendable { case click, hold(ms: Int) }
+
     /// One click on a label, sent only after the pointer has been seen resting on it and the label is still where
-    /// it was found.
-    func click(_ rect: CGRect, seenOn reference: ProbeLogic.Grid?, labels: [String], within region: CGRect) async throws {
+    /// it was found. `beside`: `rect` is a spot beside the label (a switch, the icon over a title).
+    func click(_ rect: CGRect, seenOn reference: ProbeLogic.Grid?, labels: [String], within region: CGRect,
+               beside: Bool = false, press: Press = .click) async throws {
         let size = calibration.screen
         let goal = CGPoint(x: rect.midX * size.width, y: rect.midY * size.height)
         // Inside the label's own box with a margin; never looser than a list row is tall.
@@ -42,10 +45,17 @@ extension PlanExecutor {
             expected = CGPoint(x: at.x + Double(fix.dx - step) * calibration.gainX, y: at.y + Double(fix.dy) * calibration.gainY)
         }
         guard let located else { throw Stop(reason: .pointerNotConfirmed) }
-        try await confirmUnmoved(rect, reference: reference, located: located, labels: labels, within: region)
-        try await command("click")
-        // A pointer that moves off right after the button comes up can turn the tap into a drag; iOS needs to see it finished.
-        await clock.sleep(tuning.tapGap)
+        try await confirmUnmoved(rect, beside: beside, reference: reference, located: located, labels: labels, within: region)
+        switch press {
+        case .click:
+            try await command("click")
+            // A pointer that moves off right after the button comes up can turn the tap into a drag; iOS needs to see it finished.
+            await clock.sleep(tuning.tapGap)
+        case .hold(let ms):
+            // The board lets go by itself after `ms`; a move before that would drag what is held.
+            try await command("press_for \(ms)")
+            await clock.sleep(Double(ms) / 1000 + tuning.tapGap)
+        }
         try await rest()
     }
 
@@ -58,8 +68,9 @@ extension PlanExecutor {
     /// The pointer rests on the label and may hide it from the text reader, so an unchanged picture counts as proof
     /// of the label: little changed on the whole screen, and nothing in the label's own row other than the pointer
     /// itself. A share of the whole screen alone would overlook one row that moved or was replaced. Failing that,
-    /// the label has to be read again, spelled out, in the same place.
-    private func confirmUnmoved(_ rect: CGRect, reference: ProbeLogic.Grid?, located: (pointer: CGPoint, on: ProbeLogic.Grid),
+    /// the label has to be read again, spelled out, in the same place; for a spot beside the label that proves
+    /// nothing (a switch turns without its label moving), so there nothing is clicked.
+    private func confirmUnmoved(_ rect: CGRect, beside: Bool, reference: ProbeLogic.Grid?, located: (pointer: CGPoint, on: ProbeLogic.Grid),
                                 labels: [String], within region: CGRect) async throws {
         let now = try await resting()
         let pointer = located.pointer
@@ -78,7 +89,7 @@ extension PlanExecutor {
             trace?(String(format: "click: since the label was found the screen changed %.3f, %d cells in its row", share, stray ?? -1))
             if share <= tuning.screenChanged, let stray, stray <= tuning.strayCells { return }
         }
-        guard case .one(let again) = ScreenRules.label(now.hits.filter(\.exact), labels: labels, within: region),
+        guard !beside, case .one(let again) = ScreenRules.label(now.hits.filter(\.exact), labels: labels, within: region),
               abs(again.midX - rect.midX) < 0.015, abs(again.midY - rect.midY) < 0.012 else {
             throw Stop(reason: .targetMoved)
         }

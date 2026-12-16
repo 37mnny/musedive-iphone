@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!--
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Modified for MuseDive HID: one firmware for every chip, with the steps around it; no token, no device settings.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuseDive board installer</title>
+  <!-- Scripts come only from this site: the page drives the board over Web
+       Serial. Styles: the page's own and ESP Web Tools' components. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- ESP Web Tools 10.4.0, vendored (vendor/esp-web-tools/SOURCE.json):
+       flasher-hooks.js relies on how this version works. -->
+  <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+  <script type="module" src="page.js"></script>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #fff; --text: #1d1f23; --muted: #646b75; --line: #e1e4e9;
+      --accent: #2f6fed; --accent-text: #fff; --ok: #1b7f37; --error: #c4262e;
+      --warn-bg: #fff6e6; --warn-line: #f0a020;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131416; --card: #1d1f23; --text: #e8eaed; --muted: #9aa0a8; --line: #33363c;
+        --accent: #5b8ff9; --accent-text: #0b1020; --ok: #4cc26b; --error: #ff6b6b;
+        --warn-bg: #2e2510; --warn-line: #c88a1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 3rem 1rem; background: var(--bg); color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 40rem; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin: 0 0 0.25rem; }
+    .lede { color: var(--muted); margin: 0 0 2rem; }
+    a { color: var(--accent); }
+    code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+    }
+    .step-head { display: flex; align-items: center; gap: 0.75rem; min-height: 2rem; }
+    .step-head h2 { font-size: 1.1rem; margin: 0; }
+    .badge {
+      flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.9rem; font-weight: 600; background: var(--accent); color: var(--accent-text);
+    }
+    .step-body { margin-top: 1rem; }
+    .step-body p { margin: 0 0 0.75rem; }
+    .steps { margin: 0; padding-left: 1.25rem; }
+    .steps li { margin-bottom: 0.5rem; }
+
+    .button {
+      font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 0.65rem 1.25rem; cursor: pointer;
+      background: var(--accent); color: var(--accent-text);
+    }
+    .button.secondary { background: var(--line); color: var(--text); }
+    .button:disabled { opacity: 0.5; cursor: default; }
+    .install-row { margin: 1rem 0 0.75rem; }
+
+    .note { color: var(--muted); font-size: 0.875rem; }
+    .warning {
+      background: var(--warn-bg); border-left: 3px solid var(--warn-line); border-radius: 6px;
+      padding: 0.6rem 0.8rem; font-size: 0.9rem; margin: 0.75rem 0 0;
+    }
+    .checkbox { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; color: var(--muted); margin-top: 0.75rem; }
+    .status { margin: 0.75rem 0 0; font-size: 0.9rem; }
+    .status:empty, .warning:empty, .note:empty, [hidden] { display: none; }
+    .status.ok { color: var(--ok); }
+    .status.error { color: var(--error); }
+    .log-row { display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem; }
+
+    details.card summary { cursor: pointer; font-weight: 600; }
+    details.card[open] summary { margin-bottom: 0.75rem; }
+    .files { columns: 2; margin: 0.5rem 0 0.75rem; padding-left: 1.25rem; font-size: 0.875rem; }
+    footer { text-align: center; margin-top: 2rem; }
+
+    :lang(ja) body, body:lang(ja) {
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP", sans-serif;
+    }
+    .page-head { display: flex; align-items: flex-start; gap: 1rem; }
+    .page-head h1 { flex: 1; }
+    .lang { flex: none; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 0.3rem; }
+    .lang button {
+      font: inherit; font-size: 0.85rem; border: 0; padding: 0.3rem 0.65rem; cursor: pointer;
+      background: var(--card); color: var(--muted);
+    }
+    .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <h1 data-i18n="page.title">MuseDive board installer</h1>
+      <div class="lang" role="group" aria-label="Language" data-i18n-label="lang.label">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+      </div>
+    </header>
+    <p class="lede" data-i18n="page.lede">Turn an ESP32 board with Bluetooth into the mouse and keyboard the MuseDive iPhone app drives. Install it from Chrome or Edge on a desktop computer.</p>
+    <noscript>
+      <p class="warning" lang="en">This installer needs JavaScript. Turn it on and use Chrome or Edge on a desktop computer.</p>
+      <p class="warning" lang="ja">このインストーラーには JavaScript が必要です。JavaScript を有効にし、パソコンの Chrome か Edge を使ってください。</p>
+    </noscript>
+
+    <section class="card">
+      <div class="step-head">
+        <span class="badge">1</span>
+        <h2 data-i18n="before.heading">Before you start</h2>
+      </div>
+      <ul class="step-body steps">
+        <li data-i18n-rich="before.browser">Use <strong>Chrome</strong> or <strong>Edge</strong> on a desktop computer (Windows, macOS, Linux or ChromeOS). Safari, Firefox, iPhone, iPad and Android can't install firmware.</li>
+        <li data-i18n="before.chips">Works on the ESP32-S3, ESP32-C3, ESP32-C6 and the original ESP32; the installer finds the chip by itself. The ESP32-S2 and ESP32-P4 have no Bluetooth LE and can't be used.</li>
+        <li data-i18n-rich="before.cable">Use a USB <strong>data</strong> cable plugged straight into the computer, not through a hub. A charge-only cable shows no port.</li>
+        <li data-i18n-rich="before.monitors">Close the Arduino IDE, <code>idf.py monitor</code> and any other serial monitor: only one program can use the port at a time.</li>
+        <li data-i18n="before.driver">Original ESP32 boards connect through a USB-serial chip (CP210x, CH340, CH9102, CH343 or FTDI). On Windows it may need its driver before a port appears.</li>
+        <li data-i18n-rich="before.xiao"><strong>Seeed XIAO ESP32S3:</strong> attach the antenna that came with it first. Without it, Bluetooth barely reaches.</li>
+        <li data-i18n="before.replace">Installing replaces whatever is on the board.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="step-head">
+        <span class="badge">2</span>
+        <h2 data-i18n="install.heading">Install</h2>
+      </div>
+      <div class="step-body">
+        <p class="warning" data-i18n-rich="install.erase"><strong>First install:</strong> tick <strong>Erase device</strong> when the installer asks. It removes the old firmware and anything it kept. <strong>Updates:</strong> leave it unticked, so your iPhone pairings are kept.</p>
+        <label class="checkbox">
+          <input type="checkbox" id="all-ports"> <span data-i18n="install.allPorts">Show all serial ports, not just the USB devices ESP32 boards use</span>
+        </label>
+        <div class="install-row">
+          <esp-web-install-button id="install">
+            <button slot="activate" class="button" id="install-activate" data-i18n="install.button" disabled>Connect &amp; install</button>
+            <span slot="unsupported" data-i18n="install.unsupported">Your browser doesn't support Web Serial. Use Chrome or Edge on a desktop computer.</span>
+            <span slot="not-allowed" data-i18n="install.notAllowed">Web Serial needs a secure (https) connection.</span>
+          </esp-web-install-button>
+        </div>
+        <p id="install-version" class="status"></p>
+        <p class="note" data-i18n-rich="install.boot">No port appears? First tick <strong>Show all serial ports</strong> above: your board may use another USB chip. Still none, or the installer can't connect? Unplug the board, hold its <strong>BOOT</strong> button while you plug it back in, let go, then press Connect &amp; install again.</p>
+        <p class="note" data-i18n="install.note">Keep this tab in front while installing. Once the firmware is written, the page reads the version back from the board and says Done.</p>
+        <p class="note" data-i18n="install.dialogLanguage"></p>
+        <p id="install-status" class="status"></p>
+        <div class="log-row">
+          <button id="save-log" class="button secondary" data-i18n="log.save">Save log</button>
+          <span class="note" data-i18n="log.note">Something went wrong? Save this page's log and attach it to your report.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-head">
+        <span class="badge">3</span>
+        <h2 data-i18n="after.heading">After installing</h2>
+      </div>
+      <ol class="step-body steps">
+        <li data-i18n-rich="after.pairNow"><strong>Pair your iPhone right away.</strong> The first iPhone that pairs becomes the board's owner; until then any iPhone nearby could.</li>
+        <li data-i18n-rich="after.pair">Power the board from any USB port or charger. On the iPhone, open MuseDive: it finds the board named <strong>MuseDive</strong>, and iOS asks to pair. Accept.</li>
+        <li data-i18n-rich="after.assistive">Turn on <strong>AssistiveTouch</strong> on the iPhone (Settings &gt; Accessibility &gt; Touch &gt; AssistiveTouch), so the board can move the pointer.</li>
+        <li data-i18n-rich="after.addPhone"><strong>Add another iPhone:</strong> the board keeps one Bluetooth connection at a time, so first turn Bluetooth off on the paired iPhones (or Disconnect MuseDive in Settings &gt; Bluetooth). Then hold <strong>BOOT</strong> for 3 seconds, let go, and pair the new iPhone within a minute. Turn Bluetooth back on afterwards. Opening the window from the MuseDive app needs the same: that iPhone lets go of the board first.</li>
+        <li data-i18n-rich="after.forget"><strong>Forget every iPhone:</strong> hold <strong>BOOT</strong> for 10 to 20 seconds, then let go. The board restarts; then remove MuseDive in Settings &gt; Bluetooth on each iPhone and pair again.</li>
+      </ol>
+    </section>
+
+    <details class="card">
+      <summary data-i18n="check.summary">Already installed? Check the version</summary>
+      <p class="note" data-i18n="check.note">For a board running firmware from this page. Pick its port when asked.</p>
+      <button id="check-version" class="button secondary" data-i18n="check.button" disabled>Check version</button>
+      <p id="check-status" class="status"></p>
+    </details>
+
+    <details class="card" id="licences">
+      <summary data-i18n="licences.heading">Licences and source</summary>
+      <p class="note" data-i18n="licences.firmware">The firmware is open source under the Apache License 2.0 and includes parts under MIT and BSD terms. These notices go with it:</p>
+      <ul class="files">
+        <li><a href="licenses/Apache-2.0.txt">Apache-2.0</a></li>
+        <li><a href="licenses/NOTICE.txt">NOTICE</a></li>
+        <li><a href="licenses/NimBLE-NOTICE.txt">NimBLE NOTICE</a></li>
+        <li><a href="licenses/NimBLE-LICENSE.txt">NimBLE LICENSE</a></li>
+        <li><a href="licenses/NimBLE-BSD-3-Clause.txt">NimBLE BSD-3-Clause</a></li>
+        <li><a href="licenses/TinyCrypt-BSD-3-Clause.txt">TinyCrypt</a></li>
+        <li><a href="licenses/FreeRTOS-MIT.txt">FreeRTOS</a></li>
+        <li><a href="licenses/picolibc-COPYING.txt">picolibc</a></li>
+        <li><a href="licenses/TLSF-BSD-3-Clause.txt">TLSF</a></li>
+        <li><a href="licenses/Xtensa-HAL-MIT.txt">Xtensa HAL</a></li>
+        <li><a href="licenses/TinyUSB-MIT.txt">TinyUSB</a></li>
+        <li><a href="licenses/esp32-iphone-agent-MIT.txt">ESP32 iPhone Agent</a></li>
+      </ul>
+      <p class="note" data-i18n="licences.page">This page uses ESP Web Tools (Apache-2.0) and the packages it bundles. While installing, it loads esptool's flasher stub into the board's memory; the stub is licensed under GPL-2.0-or-later, and its source is at:</p>
+      <ul class="files">
+        <li><a href="https://github.com/espressif/esptool-legacy-flasher-stub/tree/v1.3.0/flasher_stub">flasher stub v1.3.0</a> (ESP32, S2, S3, C2, C3, C6, C61, H2, ESP8266)</li>
+        <li><a href="https://github.com/espressif/esptool-legacy-flasher-stub/tree/v1.11.1/flasher_stub">flasher stub v1.11.1</a> (C5)</li>
+        <li><a href="https://github.com/espressif/esptool-legacy-flasher-stub/tree/v1.10.0/flasher_stub">flasher stub v1.10.0</a> (P4)</li>
+        <li><a href="https://github.com/espressif/esptool-legacy-flasher-stub/tree/v1.8.0/flasher_stub">flasher stub v1.8.0</a> (P4 rev. 1)</li>
+        <li><a href="licenses/esptool-flasher-stub-GPL-2.0.txt">GPL-2.0</a></li>
+        <li><a href="licenses/esp-web-tools-LICENSE.txt">ESP Web Tools</a></li>
+        <li><a href="licenses/esp-web-tools-THIRD_PARTY_LICENSES.txt">ESP Web Tools third-party</a></li>
+      </ul>
+      <p class="note" data-i18n="licences.privacy">No account and no token: the page talks only to the board over USB and sends nothing anywhere.</p>
+    </details>
+
+    <footer class="note" id="source-row" hidden>
+      <span data-i18n="footer.source">Firmware source:</span> <a id="source" href="#">main</a>
+    </footer>
+  </main>
+</body>
+</html>

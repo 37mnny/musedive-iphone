@@ -11,32 +11,36 @@ struct BridgeView: View {
     @State private var code = ""
     @State private var confirmForget = false
 
+    private static var howItWorks: String {
+        String(localized: "While connected, MuseDive asks for instructions only while waiting. It answers with one word (checked / not checked / not run) and never sends what is on the screen.")
+    }
+
     var body: some View {
         Form {
             Group {
                 Section {
                     Text(bridge.label)
                     if bridge.connected {
-                        Button("連携を解除…", role: .destructive) { confirmForget = true }.disabled(busy)
+                        Button("Unlink…", role: .destructive) { confirmForget = true }.disabled(busy)
                     } else {
-                        SecureField("接続キー", text: $gateway).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        SecureField("ワンタイムコード", text: $code).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Button("つなぐ") {
+                        SecureField("Connection key", text: $gateway).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        SecureField("One-time code", text: $code).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Button("Connect") {
                             let (key, once) = (gateway, code)
                             gateway = ""; code = ""
                             Task { await bridge.pair(gateway: key, code: once) }
                         }.disabled(gateway.isEmpty || code.isEmpty)
                     }
-                } header: { Text("01  bridge").font(Theme.mono).foregroundStyle(Theme.ink2).textCase(nil) } footer: {
-                    Text((busy ? "「止める」を押すまで、解除はできません。\n" : "") + "つないでいる間は、待機中だけ指示を取りに行きます。相手に返すのは「確認できた／できなかった／実行しなかった」の一語だけで、画面の内容は送りません。").foregroundStyle(Theme.ink2)
+                } header: { Text(verbatim: "01  bridge").font(Theme.mono).foregroundStyle(Theme.ink2).textCase(nil) } footer: {
+                    Text(busy ? String(localized: "Until “Stop” is pressed, the link cannot be undone.") + "\n" + Self.howItWorks : Self.howItWorks).foregroundStyle(Theme.ink2)
                 }
             }.listRowBackground(Theme.surface)
         }
         .tint(Theme.ink).scrollContentBackground(.hidden).background(Theme.paper)
-        .navigationTitle("連携サービス")
-        .confirmationDialog("解除すると、もう一度つなぎ直す必要があります", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("解除する", role: .destructive) { bridge.forget() }
-            Button("やめる", role: .cancel) {}
+        .navigationTitle("Linked service")
+        .confirmationDialog("Once unlinked, it has to be connected again", isPresented: $confirmForget, titleVisibility: .visible) {
+            Button("Unlink", role: .destructive) { bridge.forget() }
+            Button("Not now", role: .cancel) {}
         }
     }
 }

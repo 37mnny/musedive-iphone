@@ -17,7 +17,7 @@ import Vision
 final class ScreenFeed: ObservableObject {
     @Published private(set) var isSharing = false
     @Published private(set) var choosing = false
-    @Published private(set) var message = "画面の共有は止まっています"
+    @Published private(set) var message = String(localized: "Screen sharing is off")
     let store = ScreenStore()
     /// Timing of a wait that never saw the screen come to rest (counts and ages only), for diagnosing a run.
     var onUnsettled: ((String) -> Void)?
@@ -36,11 +36,11 @@ final class ScreenFeed: ObservableObject {
     func start() {
         guard !isSharing, !choosing, UIApplication.shared.applicationState == .active else { return }
         guard picker.isAvailable else {
-            message = "画面の共有を使えません。iOS と端末の制限を確かめてください"
+            message = String(localized: "Screen sharing is not available. Check iOS and the device's restrictions.")
             return
         }
         store.reset(); generation = UUID(); choosing = true
-        message = "iOSの画面で「画面全体」を選択"
+        message = String(localized: "On the iOS sheet, choose “\(SystemPath.shareEntireScreen())”")
         var settings = SCContentSharingPickerConfiguration()
         settings.showsMicrophoneControl = false
         picker.defaultConfiguration = settings
@@ -55,11 +55,11 @@ final class ScreenFeed: ObservableObject {
     func selected(_ filter: SCContentFilter) async {
         guard choosing, stream == nil, let id = generation else { return }
         guard filter.style == .display else {
-            await stop("共有対象は「画面全体」を選択してください")
+            await stop(String(localized: "Share the entire screen: choose “\(SystemPath.shareEntireScreen())”"))
             return
         }
         let shape = filter.contentRect.size
-        guard shape.width > 0, shape.height > 0 else { await stop("画面サイズを取得できません"); return }
+        guard shape.width > 0, shape.height > 0 else { await stop(String(localized: "Cannot get the screen size")); return }
         let c = SCStreamConfiguration()
         let scale = min(1, 768 / max(shape.width, shape.height))
         c.width = max(2, Int(shape.width * scale) / 2 * 2)
@@ -74,15 +74,15 @@ final class ScreenFeed: ObservableObject {
             try await run.startCapture()
             guard id == generation else { try? await run.stopCapture(); return }
             choosing = false; isSharing = true
-            message = "画面共有中（操作のたびに読み取った文字を、求められた時は画像も Muse へ送ります）"
+            message = String(localized: "Sharing the screen (the text read after each operation goes to Muse, and a picture when asked)")
         } catch {
-            if id == generation { await stop("画面の共有を始められません: \(error.localizedDescription)") }
+            if id == generation { await stop(String(localized: "Cannot start screen sharing: \(error.localizedDescription)")) }
         }
     }
 
     func cancelled() async {
         guard choosing, stream == nil else { return }
-        await stop("画面の共有は取り消されました")
+        await stop(String(localized: "Screen sharing was cancelled"))
     }
 
     func failed(_ error: Error, stream candidate: SCStream? = nil) async {
@@ -90,10 +90,10 @@ final class ScreenFeed: ObservableObject {
         #if !LAB_PAD
         IntentTrace.note("stream error=\((error as NSError).code)")
         #endif
-        await stop("画面の共有が終わりました: \(error.localizedDescription)")
+        await stop(String(localized: "Screen sharing ended: \(error.localizedDescription)"))
     }
 
-    func stop(_ text: String = "画面の共有は止まっています", caller: StaticString = #function) async {
+    func stop(_ text: String = String(localized: "Screen sharing is off"), caller: StaticString = #function) async {
         #if !LAB_PAD
         if isSharing { IntentTrace.note("sharing stopped by \(caller)") }
         #endif
@@ -243,6 +243,19 @@ extension ScreenFeed: PilotEyes {
                             timeout, store.frameCount - framesBefore, HostClock.seconds - store.newestFrame,
                             reading.map { HostClock.seconds - $0.frameAt } ?? -1))
         return reading
+    }
+
+    func colour(in rect: CGRect, newerThan stamp: Double, timeout: Double) async -> ScreenColour? {
+        guard isSharing, let sink else { return nil }
+        return await withCheckedContinuation { continuation in
+            let box = OnceContinuation(continuation)
+            sink.requestAverage(of: rect, newerThan: stamp) { box.resume(returning: $0) }
+            Task {
+                try? await Task.sleep(for: .milliseconds(Int(timeout * 1000)))
+                // A still screen sends no new frame: the frame held shows it as it is.
+                sink.requestHeldAverage(of: rect) { box.resume(returning: $0) }
+            }
+        }
     }
 }
 
@@ -413,6 +426,11 @@ private final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private let gridContext = CIContext(options: [.cacheIntermediates: false])
     private let motionQueue = DispatchQueue(label: "AdvPilot.motion", qos: .userInitiated)
     private let motionContext = CIContext(options: [.cacheIntermediates: false])
+    private let averageQueue = DispatchQueue(label: "AdvPilot.average", qos: .userInitiated)
+    // No colour management: the average is taken of the values as captured, which is what the switch thresholds in
+    // SwitchState were set against.
+    private let averageContext = CIContext(options: [.cacheIntermediates: false, .workingColorSpace: NSNull()])
+    private var pendingAverages = [(rect: CGRect, after: Double, done: @Sendable (ScreenColour?) -> Void)]()
     private var motionWaiting: (pixels: CVPixelBuffer, stamp: Double)?
     private var motionBusy = false
     private var swatch = [UInt8](repeating: 0, count: 24 * 24 * 4)
@@ -475,6 +493,19 @@ private final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
+    func requestAverage(of rect: CGRect, newerThan stamp: Double, done: @escaping @Sendable (ScreenColour?) -> Void) {
+        queue.async { [self] in
+            if let held, held.stamp > stamp { deliverAverage(held.pixels, rect, done) } else { pendingAverages.append((rect, stamp, done)) }
+        }
+    }
+
+    func requestHeldAverage(of rect: CGRect, done: @escaping @Sendable (ScreenColour?) -> Void) {
+        queue.async { [self] in
+            guard let held else { return done(nil) }
+            deliverAverage(held.pixels, rect, done)
+        }
+    }
+
     func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sample.isValid,
               let rows = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
@@ -497,6 +528,11 @@ private final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             for req in reqs {
                 deliverSnapshot((pixels, stamp), options: req.options, done: req.done)
             }
+        }
+        if !pendingAverages.isEmpty {
+            let ready = pendingAverages.filter { stamp > $0.after }
+            pendingAverages.removeAll { stamp > $0.after }
+            for request in ready { deliverAverage(pixels, request.rect, request.done) }
         }
         if let region = store.colourTarget { measureColour(pixels, region, stamp) }
         if store.watchingMotion { motionWaiting = held; compareNewest() } else { motionWaiting = nil }
@@ -653,6 +689,26 @@ private final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
         }
         return ProbeLogic.Grid(width: w, height: h, gray: gray)
+    }
+
+    /// The mean colour of `region` (screen fractions, origin top-left), worked out off the capture queue.
+    private func deliverAverage(_ pixels: CVPixelBuffer, _ region: CGRect, _ done: @escaping @Sendable (ScreenColour?) -> Void) {
+        let handover = Handover(pixels)
+        averageQueue.async { [self] in done(handover.take().flatMap { average($0, region) }) }
+    }
+
+    private func average(_ pixels: CVPixelBuffer, _ region: CGRect) -> ScreenColour? {
+        let image = CIImage(cvPixelBuffer: pixels)
+        let e = image.extent
+        let rect = CGRect(x: e.minX + region.minX * e.width, y: e.minY + (1 - region.maxY) * e.height,
+                          width: region.width * e.width, height: region.height * e.height).intersection(e)
+        guard rect.width >= 1, rect.height >= 1 else { return nil }
+        let mean = image.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: rect)])
+        guard !mean.extent.isInfinite, !mean.extent.isEmpty else { return nil }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        averageContext.render(mean, toBitmap: &rgba, rowBytes: 4, bounds: CGRect(origin: mean.extent.origin, size: CGSize(width: 1, height: 1)),
+                              format: .RGBA8, colorSpace: nil)
+        return ScreenColour(red: Double(rgba[0]) / 255, green: Double(rgba[1]) / 255, blue: Double(rgba[2]) / 255)
     }
 
     private func measureColour(_ pixels: CVPixelBuffer, _ region: CGRect, _ stamp: Double) {

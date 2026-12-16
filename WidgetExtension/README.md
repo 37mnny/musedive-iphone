@@ -13,3 +13,4 @@
 |---|---|
 | `TalkActivityWidget.swift` | ライブアクティビティの見た目。状態の型は `Sources/App/TalkActivityAttributes.swift` をアプリと共有 |
 | `Info.plist` | ウィジェット拡張（`com.apple.widgetkit-extension`）としての設定 |
+| `Localizable.xcstrings` | この拡張の文の日本語訳（元は英語）。一緒にビルドする `Sources/Core/AgentFace.swift` の字幕も入れる |

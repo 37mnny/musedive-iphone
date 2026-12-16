@@ -89,8 +89,8 @@ struct LED: View {
 }
 
 struct ActionRow: View {
-    let title: String
-    init(_ title: String) { self.title = title }
+    let title: LocalizedStringKey
+    init(_ title: LocalizedStringKey) { self.title = title }
     var body: some View {
         HStack {
             Text(title).multilineTextAlignment(.leading)
@@ -99,6 +99,18 @@ struct ActionRow: View {
                 .padding(6).background(Theme.key, in: RoundedRectangle(cornerRadius: 6))
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// A list section's heading: a fixed mono code ("01  status") and its title in the reader's language.
+struct SectionHeading: View {
+    let code: String
+    let title: LocalizedStringKey
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(verbatim: code + "   ")
+            Text(title)
+        }.font(Theme.mono).foregroundStyle(Theme.ink2).textCase(nil)
     }
 }
 

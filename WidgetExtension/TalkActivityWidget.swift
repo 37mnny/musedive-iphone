@@ -37,8 +37,8 @@ private struct VoiceMeter: View {
                     .frame(width: 3, height: CGFloat(5 + index * 4))
             }
         }
-        .accessibilityLabel("マイク音量")
-        .accessibilityValue("\(level) / 4")
+        .accessibilityLabel("Microphone level")
+        .accessibilityValue(Text(verbatim: "\(level) / 4"))
     }
 }
 
@@ -51,7 +51,7 @@ struct TalkActivityWidget: Widget {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Circle().fill(state.tint).frame(width: 6, height: 6)
-                        Text("muse").font(.system(.caption, design: .monospaced))
+                        Text(verbatim: "muse").font(.system(.caption, design: .monospaced))
                         if let level = state.meter { VoiceMeter(level: level) }
                     }
                     Text(state.phase).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.72)
@@ -70,7 +70,7 @@ struct TalkActivityWidget: Widget {
                     HStack(spacing: 4) {
                         TalkPortrait(state: state, size: 32).accessibilityHidden(true)
                         Circle().fill(state.tint).frame(width: 6, height: 6)
-                        Text("muse").font(.system(.caption, design: .monospaced))
+                        Text(verbatim: "muse").font(.system(.caption, design: .monospaced))
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
@@ -89,7 +89,7 @@ struct TalkActivityWidget: Widget {
             } compactTrailing: {
                 if let level = state.meter {
                     HStack(spacing: 3) {
-                        Text("話して").font(.caption2.bold())
+                        Text("Speak").font(.caption2.bold())
                         VoiceMeter(level: level)
                     }.foregroundStyle(.white)
                 } else {

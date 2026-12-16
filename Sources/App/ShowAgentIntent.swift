@@ -13,8 +13,8 @@ final class ShowAgentRequests: ObservableObject {
 /// app when an AudioRecordingIntent finishes that way without a Live Activity. The floating agent already holds the
 /// microphone open, so a press from the background needs no recording permission of its own.
 struct ShowAgentIntent: AppIntent {
-    static let title: LocalizedStringResource = "Muse のアバターを出す"
-    static let description = IntentDescription("Muse の顔を小窓で出します。出ている時は、小窓の ⏸ と同じ動きをします。")
+    static let title: LocalizedStringResource = "Show Muse's avatar"
+    static let description = IntentDescription("Shows Muse's face in a small window. While it is up, this does what the window's ⏸ does.")
     static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
 
     @MainActor

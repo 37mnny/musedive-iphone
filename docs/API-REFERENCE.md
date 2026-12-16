@@ -14,6 +14,11 @@
 - 送るのは下の表の値だけです。画面の画像・読み取った文字は送りません。
 
 端末内のキーボード連携（`127.0.0.1:47821` の `/next`・`/ack`）と `phone.type` の結果は [KEYBOARD-BRIDGE.md](KEYBOARD-BRIDGE.md) に書いています。
+アプリと基板の BLE のコマンド（AdvLink）は [BOARD-PROTOCOL.md](BOARD-PROTOCOL.md) にあります。
+2026-12-16 の追加（互換）: 基板のコマンド `enroll.open [秒]`（登録済みの iPhone からだけ。新しい iPhone を登録する窓を
+1〜120 秒、省略時 60 秒開き、`<番号> ok <秒>` を返す）。詳しくは BOARD-PROTOCOL.md の「iPhone の登録」。
+同じ日の変更（`Firmware/musedive-hid` のファームだけ）: `move`・`flick` の DX・DY は ±4000 までになり、超えると
+`<番号> err out of range (max 4000)` を返します（画面の高さは約 1100 なので、画面の中の移動には影響しません）。
 2026-12-15 の破壊的な変更: `/ack` に `inserted` が加わり、`ok` は挿入を確認できた時だけ true になりました（省略は未確認）。
 `phone.type` の HID・ローマ字入力の `committed` は常に false になり、指定値は `commit_requested` に移りました。
 

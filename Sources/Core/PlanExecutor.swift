@@ -18,7 +18,7 @@ struct RunReport: Sendable, Equatable {
 
 }
 
-/// Runs a plan through the Cardputer's mouse and keyboard, checking every step on the screen before and after.
+/// Runs a plan through the board's mouse and keyboard, checking every step on the screen before and after.
 /// Anything it cannot confirm stops the run; nothing is clicked or typed on a guess, and "verified" is said only
 /// when the last thing the plan did was seen to have had an effect.
 @MainActor
@@ -93,7 +93,7 @@ final class PlanExecutor {
     let calibration: PointerCalibration
     let policy: SafetyPolicy
     let tuning: Tuning
-    private var deadline = Double.infinity
+    var deadline = Double.infinity
     private var cancelled = false
     /// The screen as it was at rest before the last thing the plan did. What comes after is held against it: a click
     /// that did nothing must not be confirmed by the row it was aimed at, and text that slid in over an unchanged
@@ -159,7 +159,7 @@ final class PlanExecutor {
         return all
     }
 
-    private func perform(_ step: PilotPlan.Step) async throws {
+    func perform(_ step: PilotPlan.Step) async throws {
         switch step {
         case .home:
             baseline = try await goHome()
@@ -199,8 +199,11 @@ final class PlanExecutor {
             found = try await find(labels)
             try await click(found.rect, seenOn: found.reading.grid, labels: labels, within: tuning.tapRegion)
         }
-        baseline = found.reading; deed = .click(found.rect); unchecked = true
+        noteChange(since: found.reading, click: found.rect)
     }
+
+    /// Something was done to the screen shown in `before`: a click on `rect`, or (nil) a page brought up from outside.
+    func noteChange(since before: ScreenReading, click rect: CGRect?) { baseline = before; deed = rect.map(Deed.click); unchecked = true }
 
     private func key(_ line: String) async throws {
         let before = try await look()
@@ -334,7 +337,7 @@ final class PlanExecutor {
 
     /// A notification banner covers the top of whatever is in front. Text up there that the screen did not show
     /// before, while the page under it stayed as it was, is a banner and not part of the page.
-    private func isBanner(_ hit: TextBox, on reading: ScreenReading) -> Bool {
+    func isBanner(_ hit: TextBox, on reading: ScreenReading) -> Bool {
         guard hit.rect.midY < tuning.bannerBand, let baseline else { return false }
         return !wasThere(hit, on: baseline) && share(baseline, reading, band: pageBand) <= tuning.nothingHappened
     }
@@ -411,7 +414,7 @@ final class PlanExecutor {
     }
 
     /// Half a screen of a list by a drag; returns how much of the picture changed.
-    private func scroll(_ direction: PilotPlan.Direction) async throws -> Double {
+    func scroll(_ direction: PilotPlan.Direction) async throws -> Double {
         let before = try await look()
         let size = calibration.screen
         try await park(at: CGPoint(x: size.width / 2, y: size.height * (direction == .down ? 0.62 : 0.42)))

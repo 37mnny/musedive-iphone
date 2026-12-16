@@ -9,10 +9,14 @@ final class TalkController: ObservableObject {
     typealias State = TalkPhase
 
     @Published private(set) var state = State.idle
-    @Published private(set) var status = "顔に触れると Muse に話しかけられます。準備がまだなら先に済ませます"
+    @Published private(set) var status = TalkController.restingStatus
     @Published private(set) var heard = ""
     @Published private(set) var reply = ""
     @Published private(set) var level = 0.0
+
+    static var restingStatus: String {
+        String(localized: "Touch the face to talk to Muse. If MuseDive is not prepared yet, it prepares first.")
+    }
 
     private let session: PilotSession
     private let recorder = VoiceRecorder()
@@ -20,7 +24,7 @@ final class TalkController: ObservableObject {
     let activity = TalkActivity()
     private var task: Task<Void, Never>?
 
-    /// Cardputer, screen sharing and pointer are up and instructions are awaited; Muse can still connect in the turn.
+    /// The board, screen sharing and pointer are up and instructions are awaited; Muse can still connect in the turn.
     var preparedHere: Bool { session.phase == .waiting && session.prepared }
 
     /// Includes queued speech so the stop button stays available through the last sentence.
@@ -53,7 +57,7 @@ final class TalkController: ObservableObject {
         while task != nil, state == .preparing {
             guard !Task.isCancelled, live else { cancel(); return }
             guard Date() < end else {
-                fail("準備に時間がかかっています。\(AppName.display) を開いて確かめてください")
+                fail(String(localized: "Preparing is taking long. Open \(AppName.display) to check."))
                 cancel()
                 return
             }
@@ -65,7 +69,7 @@ final class TalkController: ObservableObject {
     func keepMicOpen() -> Bool { recorder.keepOpen() }
     func closeMic() {
         recorder.close()
-        if task == nil { activity.end("終了しました") }
+        if task == nil { activity.end(String(localized: "Ended")) }
     }
     var micOpen: Bool { recorder.open }
 
@@ -83,13 +87,13 @@ final class TalkController: ObservableObject {
         state = .preparing
         heard = ""
         reply = ""
-        status = shortcut == .control || session.screen.isSharing ? "準備しています" : "「\(SystemPath.shareEntireScreen())」を押してください"
+        status = shortcut == .control || session.screen.isSharing ? String(localized: "Preparing") : String(localized: "Press “\(SystemPath.shareEntireScreen())”")
         failure = nil
         task = Task { [weak self] in
             guard let self else { return }
             await turn(shortcut: shortcut)
             let stopped = Task.isCancelled && failure == nil
-            if stopped { status = "会話をやめました" }
+            if stopped { status = String(localized: "Conversation stopped") }
             task = nil
             state = .idle
             level = 0
@@ -148,17 +152,17 @@ final class TalkController: ObservableObject {
         speaker.stop()
         let hasActivity = activity.begin()
         guard hasActivity || !fromShortcut else {
-            fail("ライブアクティビティを開始できませんでした。\(AppName.display) を開き、顔に触れて話しかけてください")
+            fail(String(localized: "The Live Activity could not start. Open \(AppName.display) and touch the face to talk."))
             return
         }
         activity.show(.preparing)
         guard await VoiceRecorder.permitted() else {
-            fail("マイクが許可されていません。\(SystemPath.text(.appMicrophone)) をオンにしてください")
+            fail(String(localized: "The microphone is not allowed. Turn on \(SystemPath.text(.appMicrophone))."))
             return
         }
         guard !Task.isCancelled else { return }
         guard session.muse.paired else {
-            fail("Muse とまだつないでいません。くわしく › Muse とつなぐ から設定してください")
+            fail(String(localized: "Muse is not connected yet. Set it up in Details › Connect Muse."))
             return
         }
         automaticStartup = shortcut == .foreground && !session.screen.isSharing
@@ -169,13 +173,13 @@ final class TalkController: ObservableObject {
                 if shortcut == .control { session.resumeForShortcut() }
                 else { session.prepareAndWait(shareFirst: true) }
             }
-            // 210 s: the longest preparation (Cardputer 15 s, the sharing sheet 90 s, back in the app 60 s, the pointer adjustment).
+            // 210 s: the longest preparation (the board 15 s, the sharing sheet 90 s, back in the app 60 s, the pointer adjustment).
             let completed = await until(210, { self.preparedHere || !self.session.busy })
             if !completed, preparingSession, !Task.isCancelled { session.stop() }
             preparingSession = false
             guard !Task.isCancelled else { return }
             guard preparedHere else {
-                fail("準備できませんでした: \(session.note)", inApp: "準備できませんでした（理由は下に出ています）")
+                fail(String(localized: "Could not prepare: \(session.note)"), inApp: String(localized: "Could not prepare (the reason is below)"))
                 return
             }
         }
@@ -188,7 +192,7 @@ final class TalkController: ObservableObject {
         guard !Task.isCancelled, preparedHere,
               TalkRoute.canRecord(shortcut: fromShortcut, foreground: foreground, live: activity.active,
                                   micHeld: TalkAudio.holdOpen && recorder.open) else {
-            fail("準備が切れました。もう一度押してください")
+            fail(String(localized: "Preparation ran out. Press again."))
             return
         }
         // Over another app the banner says "speak now"; it goes up with the start tone, and listening starts once its
@@ -204,15 +208,15 @@ final class TalkController: ObservableObject {
         if heard != nil { AudioServicesPlaySystemSound(1114) }
         guard !Task.isCancelled else { return }
         guard let samples = heard else {
-            fail("マイクを開けませんでした。\(AppName.display) を開くと戻ります")
+            fail(String(localized: "Could not open the microphone. Opening \(AppName.display) brings it back."))
             return
         }
         guard !samples.isEmpty else {
-            fail("声が聞き取れませんでした。もう一度どうぞ")
+            fail(String(localized: "Could not catch your voice. Please try again."))
             return
         }
         guard preparedHere, session.muse.connected else {
-            fail("準備が切れました。もう一度押してください")
+            fail(String(localized: "Preparation ran out. Press again."))
             return
         }
         change(.sending)
@@ -236,9 +240,9 @@ final class TalkController: ObservableObject {
         if fromShortcut { IntentTrace.note("talk response=\(!reply.isEmpty)") }
         switch outcome {
         case .replied:
-            status = "Muse が答えました"
+            status = String(localized: "Muse answered")
         case .noReply:
-            status = "Muse から返事がありませんでした（作業は続いているかもしれません）"
+            status = String(localized: "No reply from Muse (the work may still be going on)")
         case .failed(let why):
             fail(why)
         }
@@ -266,9 +270,9 @@ final class TalkController: ObservableObject {
 
     private func awaitMuse() async -> Bool {
         if session.muse.connected { return !Task.isCancelled }
-        status = "Muse とつないでいます"
+        status = String(localized: "Connecting to Muse")
         guard await until(20, { self.session.muse.connected }) else {
-            if !Task.isCancelled { fail("Muse に接続できません: \(session.muse.status)") }
+            if !Task.isCancelled { fail(String(localized: "Cannot connect to Muse: \(session.muse.status)")) }
             return false
         }
         return !Task.isCancelled

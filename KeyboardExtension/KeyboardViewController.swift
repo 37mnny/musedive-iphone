@@ -90,7 +90,7 @@ final class KeyboardViewController: UIInputViewController {
         statusLabel.numberOfLines = 0
         statusLabel.adjustsFontSizeToFitWidth = true
         statusLabel.minimumScaleFactor = 0.75
-        statusLabel.text = "Muse の入力を待っています"
+        statusLabel.text = String(localized: "Waiting for Muse to type")
 
         var config = UIButton.Configuration.tinted()
         config.image = UIImage(systemName: "globe")
@@ -99,7 +99,7 @@ final class KeyboardViewController: UIInputViewController {
         config.baseForegroundColor = .label
         config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
         switchButton.configuration = config
-        switchButton.accessibilityLabel = "次のキーボード"
+        switchButton.accessibilityLabel = String(localized: "Next keyboard")
         switchButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         switchButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         switchButton.setContentHuggingPriority(.required, for: .horizontal)
@@ -130,9 +130,10 @@ final class KeyboardViewController: UIInputViewController {
     private func updateAccessBanner() {
         if !hasFullAccess {
             dot.backgroundColor = .systemOrange
-            statusLabel.text = (Locale.preferredLanguages.first?.hasPrefix("ja") ?? true)
-                ? "フルアクセスがオフです（設定 › 一般 › キーボード › キーボード で許可）"
-                : "Full Access is off (Settings › General › Keyboard › Keyboards)"
+            // The path is in the language the Settings app shows, which may differ from this keyboard's.
+            let path = (Locale.preferredLanguages.first?.hasPrefix("ja") ?? false)
+                ? "設定 › 一般 › キーボード › キーボード" : "Settings › General › Keyboard › Keyboards"
+            statusLabel.text = String(localized: "Full Access is off (allow it in \(path))")
         }
         // Orange text this small is too faint on the bar; the dot carries the warning.
         statusLabel.textColor = .label
@@ -180,22 +181,22 @@ final class KeyboardViewController: UIInputViewController {
                 guard let http = response as? HTTPURLResponse else {
                     self.dot.backgroundColor = .systemOrange
                     if error != nil {
-                        self.statusLabel.text = "アプリが待機していません"
+                        self.statusLabel.text = String(localized: "The app is not waiting")
                     } else {
-                        self.statusLabel.text = "アプリで「準備して待機する」を押すと使えます"
+                        self.statusLabel.text = String(localized: "Press “Prepare and wait” in the app to use it")
                     }
                     return
                 }
                 if http.statusCode == 204 {
                     self.dot.backgroundColor = Self.idle
-                    self.statusLabel.text = "つながっています。Muse の入力を待っています"
+                    self.statusLabel.text = String(localized: "Connected. Waiting for Muse to type")
                     return
                 }
                 guard http.statusCode == 200,
                       let data,
                       let item = try? JSONDecoder().decode(IncomingRequest.self, from: data) else {
                     self.dot.backgroundColor = .systemOrange
-                    self.statusLabel.text = "うまくつながりません"
+                    self.statusLabel.text = String(localized: "Cannot connect")
                     return
                 }
                 self.apply(item)
@@ -241,7 +242,7 @@ final class KeyboardViewController: UIInputViewController {
                 guard generation == appearance else { return }
                 inFlight = false
                 dot.backgroundColor = inserted == true ? Self.green : .systemOrange
-                statusLabel.text = inserted == true ? "入力しました" : "入力を確かめられませんでした"
+                statusLabel.text = inserted == true ? String(localized: "Typed") : String(localized: "Could not confirm the typing")
             }
         }
         check(0)

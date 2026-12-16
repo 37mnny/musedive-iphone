@@ -95,7 +95,7 @@ final class CoverView: UIView {
         isUserInteractionEnabled = false
         backgroundColor = UIColor(cgColor: AgentFacePainter.Palette.night).withAlphaComponent(0.96)
         let label = UILabel()
-        label.text = "ポインタを合わせています\n画面に触れずに、少しお待ちください"
+        label.text = String(localized: "Lining up the pointer\nPlease do not touch the screen for a moment")
         label.numberOfLines = 0
         label.textAlignment = .center
         label.textColor = .white

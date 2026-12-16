@@ -4,8 +4,8 @@ import Foundation
 import UIKit
 
 struct TalkToPilotIntent: AudioRecordingIntent, LiveActivityIntent {
-    static let title: LocalizedStringResource = "Muse に話しかける"
-    static let description = IntentDescription("いま見ている画面のまま、Muse に話しかけます。画面の共有が止まっていれば、先に準備します。")
+    static let title: LocalizedStringResource = "Talk to Muse"
+    static let description = IntentDescription("Talks to Muse right on the screen you are looking at. If screen sharing is off, MuseDive prepares first.")
     // Dynamic starts in the background and keeps Open When Run out of the existing shortcut.
     static let supportedModes: IntentModes = .foreground(.dynamic)
 
@@ -57,14 +57,15 @@ struct TalkToPilotIntent: AudioRecordingIntent, LiveActivityIntent {
 }
 
 private struct TalkUnavailable: LocalizedError {
-    var errorDescription: String? { "ライブアクティビティを開始できません。\(SystemPath.text(.appLiveActivities)) を確かめてください" }
+    var errorDescription: String? { String(localized: "The Live Activity cannot start. Check \(SystemPath.text(.appLiveActivities)).") }
 }
 
 struct PilotShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: TalkToPilotIntent(),
-                    phrases: ["\(.applicationName)に話しかける", "\(.applicationName)で操作する"],
-                    shortTitle: "話しかける",
+                    // The first phrase names the library shortcut made from it: SetupLabels.talkShortcutNames looks for it.
+                    phrases: ["Talk to \(.applicationName)", "Ask \(.applicationName)"],
+                    shortTitle: "Talk",
                     systemImageName: "mic.fill")
     }
 }

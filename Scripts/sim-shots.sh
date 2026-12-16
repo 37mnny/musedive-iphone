@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p build/shots
+# 表示の言語は ADVPILOT_SIM_LANG（既定は ja）。ja 以外は build/shots-<言語>/ に出す。
+lang="${ADVPILOT_SIM_LANG:-ja}"
+shots=build/shots
+[[ "$lang" == ja ]] || shots="build/shots-$lang"
+mkdir -p "$shots"
 # 既定は入っている中でいちばん新しい iOS。端末の種類も環境変数で変えられ、組み合わせごとに別のシミュレータを作る。
 runtime="${ADVPILOT_SIM_RUNTIME:-$(xcrun simctl list runtimes available | awk '{print $NF}' \
     | grep -E '^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9]+(-[0-9]+)*$' | sort -V | tail -1 || true)}"
@@ -34,7 +38,7 @@ stages=(home-first home-idle home-failed home-preparing home-ready home-waiting 
 others=(setup details muse bridge plan click-test cover)
 launch() {
     SIMCTL_CHILD_ADVPILOT_GALLERY=$2 xcrun simctl launch --terminate-running-process "$1" "$bundle" \
-        -AppleLanguages '(ja)' -AppleLocale ja_JP
+        -AppleLanguages "($lang)" -AppleLocale "$([[ $lang == ja ]] && echo ja_JP || echo en_US)"
     sleep 2
 }
 shoot() {
@@ -42,7 +46,7 @@ shoot() {
     shift
     for name in "$@"; do
         launch "$phone" "$name"
-        xcrun simctl io "$phone" screenshot "build/shots/$name-$mode.png"
+        xcrun simctl io "$phone" screenshot "$shots/$name-$mode.png"
     done
 }
 xcrun simctl ui "$phone" content_size large
@@ -59,4 +63,4 @@ xcrun simctl install "$island" "$app"
 launch "$island" la-listening
 xcrun simctl launch "$island" com.apple.Preferences
 sleep 8
-xcrun simctl io "$island" screenshot --mask=black build/shots/la-listening.png
+xcrun simctl io "$island" screenshot --mask=black "$shots/la-listening.png"

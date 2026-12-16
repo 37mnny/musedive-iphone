@@ -11,6 +11,7 @@ struct MainView: View {
     @ObservedObject private var keyboard: KeyboardBridgeServer
     @ObservedObject private var talker: TalkController
     @ObservedObject private var bubble: AgentBubble
+    @ObservedObject private var selfSetup: SelfSetupState
     @ObservedObject private var showAgent = ShowAgentRequests.shared
     @StateObject private var watcher = SetupWatcher()
     @Environment(\.scenePhase) private var scenePhase
@@ -30,6 +31,7 @@ struct MainView: View {
         keyboard = session.keyboard
         talker = session.talker
         bubble = session.bubble
+        selfSetup = session.selfSetup
     }
 
     private var active: Bool { session.phase != .idle && session.phase != .ready }
@@ -79,6 +81,11 @@ struct MainView: View {
         }
         .onChange(of: roundButtonUsed) { refreshSetup() }
         .onChange(of: pointerSeen) { refreshSetup() }
+        .onChange(of: selfSetup.running) {
+            // The run clicks the link to Shortcuts on the setup screen, so that screen is up while it runs.
+            if selfSetup.running, route.last != .setup { route = [.setup] }
+            if !selfSetup.running { refreshSetup() }
+        }
         .onChange(of: scenePhase) { if scenePhase == .active { refreshSetup() } }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.assistiveTouchStatusDidChangeNotification)) { _ in
             pointerSeen = false
@@ -111,9 +118,13 @@ struct MainView: View {
         switch page {
         case .details: DetailsView(session: session, progress: watcher.progress, route: $route)
         case .setup:
-            SetupView(progress: watcher.progress, boardName: link.boardName,
+            SetupView(progress: watcher.progress, boardName: link.boardName, selfSetup: selfSetup,
+                      status: selfSetup.running ? phaseText : "", busy: session.busy && !selfSetup.running,
+                      problem: session.noteIsProblem ? session.note : nil,
                       actions: .init(openMuseLink: { route.append(.museLink) }, requestPermissions: watcher.requestPermissions,
-                                     openAppSettings: SetupWatcher.openSettings))
+                                     openAppSettings: SetupWatcher.openSettings, findBoard: { link.find() },
+                                     openClickTest: { route.append(.clickTest) },
+                                     setUpRest: { session.setUpByItself() }, stop: { session.stop() }))
                 .onAppear { seen = true }
         case .clickTest: ClickTestView(session: session)
         case .museLink: MuseLinkView(muse: muse, busy: active)
@@ -152,12 +163,12 @@ struct MainView: View {
 
     private var phaseText: String {
         switch session.phase {
-        case .idle: "停止中"
+        case .idle: String(localized: "Idle")
         case .preparing(let what): what
-        case .ready: "準備完了"
+        case .ready: String(localized: "Ready")
         case .waiting:
-            "指示を待っています"
-        case .running(let what): "実行中 \(what)"
+            String(localized: "Waiting for instructions")
+        case .running(let what): String(localized: "Running: \(what)")
         }
     }
 }

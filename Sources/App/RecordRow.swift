@@ -14,9 +14,9 @@ struct RecordRow: View {
             }.font(.footnote)
             Text(PlanText.oneLine(record.plan)).font(.system(.caption2, design: .monospaced)).foregroundStyle(Theme.ink2)
             if let failed = record.report.failedStep {
-                Text("手順 \(failed + 1) で中止: \(record.report.reason.explanation)").font(.caption)
+                Text("Stopped at step \(failed + 1): \(record.report.reason.explanation)").font(.caption)
             } else if record.report.outcome == .blocked {
-                Text("実行しませんでした: \(record.report.reason.explanation)").font(.caption)
+                Text("Not run: \(record.report.reason.explanation)").font(.caption)
             }
         }
     }

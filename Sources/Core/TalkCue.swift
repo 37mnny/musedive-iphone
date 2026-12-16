@@ -1,3 +1,5 @@
+import Foundation
+
 enum TalkRoute {
     case control, foreground, unavailable
 
@@ -17,20 +19,20 @@ enum TalkRoute {
 extension TalkPhase {
     var title: String {
         switch self {
-        case .idle: "話しかける"
-        case .preparing: "準備中"
-        case .listening: "話してください"
-        case .sending: "送信中"
-        case .thinking: "考えています"
-        case .answering: "答えています"
+        case .idle: String(localized: "Talk")
+        case .preparing: String(localized: "Getting ready")
+        case .listening: String(localized: "Speak now")
+        case .sending: String(localized: "Sending to Muse")
+        case .thinking: String(localized: "Thinking")
+        case .answering: String(localized: "Answering")
         }
     }
 
     var hint: String {
         switch self {
-        case .idle: "丸ボタンで話しかけます"
-        case .listening: "話し終わると自動で送信します。もう一度押すと、すぐ送信します"
-        default: "もう一度押すと会話をやめます"
+        case .idle: String(localized: "Press the round button to talk")
+        case .listening: String(localized: "When you finish speaking, it is sent. Press again to send right away.")
+        default: String(localized: "Press again to end the conversation")
         }
     }
 
@@ -39,8 +41,8 @@ extension TalkPhase {
         guard status == hint else { return status }
         switch self {
         case .idle: return hint
-        case .listening: return "話し終わると自動で送信します"
-        default: return "「やめる」で会話を終えます"
+        case .listening: return String(localized: "When you finish speaking, it is sent.")
+        default: return String(localized: "“End” ends the conversation.")
         }
     }
 

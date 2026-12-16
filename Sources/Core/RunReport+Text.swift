@@ -16,7 +16,7 @@ extension RunReport {
             return "plan not verified (nothingChecked): every step ran (\(total) in all), but the last action was not checked with SEE. "
                 + "Look with phone.screen before running any of them again."
         case (.notVerified, .cancelled, .inputLost?):
-            return "plan not verified (cancelled: bluetooth input lost)\(at). The Cardputer's Bluetooth input to the iPhone dropped. "
+            return "plan not verified (cancelled: bluetooth input lost)\(at). The ESP32 board's Bluetooth input to the iPhone dropped. "
                 + "Other commands are refused until it is back: wait until device.health shows hid_connected true, "
                 + "then check the screen with phone.screen before going on."
         case (.notVerified, .cancelled, .appOpened?):

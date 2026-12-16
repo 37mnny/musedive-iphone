@@ -6,7 +6,7 @@ import SwiftUI
 final class ScreenFeed: ObservableObject, PilotEyes {
     @Published private(set) var isSharing = false
     let choosing = false, mayAsk = false, selectionPending = false, awaitingSelection = false
-    let message = "画面の共有は止まっています"
+    let message = String(localized: "Screen sharing is off")
     let store = ScreenStore()
     var onUnsettled: ((String) -> Void)?
     var alive: Bool { false }
@@ -18,6 +18,7 @@ final class ScreenFeed: ObservableObject, PilotEyes {
     func latest() -> ScreenReading? { nil }
     func reading(newerThan stamp: Double, timeout: Double) async -> ScreenReading? { nil }
     func settled(quiet: Double, timeout: Double) async -> ScreenReading? { nil }
+    func colour(in rect: CGRect, newerThan stamp: Double, timeout: Double) async -> ScreenColour? { nil }
     func measureColour(in region: CGRect?) {}
     func waitForQuiet(after start: Double, verified: Bool = false, probe: Bool = false, anyFrame: Bool = false) async {}
     func watchMotion(_ on: Bool) {}

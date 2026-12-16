@@ -10,7 +10,9 @@ import Foundation
 final class KeyboardBridgeServer: ObservableObject {
     @Published private(set) var running = false
     @Published private(set) var extensionSeen = false
-    @Published private(set) var lastStatus = "待機中（未接続）"
+    /// In English: it also goes to Muse (phone.type, device.health). `statusText` is the same for the screen.
+    @Published private(set) var lastStatus = "Waiting (not connected)"
+    @Published private(set) var statusText = String(localized: "Waiting (not connected)")
     @Published private(set) var lastError: String?
 
     private let state = KeyboardBridgeState()
@@ -31,7 +33,7 @@ final class KeyboardBridgeServer: ObservableObject {
             let err = String(cString: strerror(errno))
             running = false
             lastError = "socket: \(err)"
-            lastStatus = "起動失敗: socket (\(err))"
+            show("Could not start: socket (\(err))", String(localized: "Could not start: socket (\(err))"))
             return
         }
 
@@ -57,7 +59,7 @@ final class KeyboardBridgeServer: ObservableObject {
             Darwin.close(fd)
             running = false
             lastError = "bind(\(KeyboardBridgeConfig.port)): \(err) (\(code))"
-            lastStatus = "起動失敗: bind (\(code))"
+            show("Could not start: bind (\(code))", String(localized: "Could not start: bind (\(Int(code)))"))
             return
         }
 
@@ -67,7 +69,7 @@ final class KeyboardBridgeServer: ObservableObject {
             Darwin.close(fd)
             running = false
             lastError = "listen: \(err) (\(code))"
-            lastStatus = "起動失敗: listen (\(code))"
+            show("Could not start: listen (\(code))", String(localized: "Could not start: listen (\(Int(code)))"))
             return
         }
 
@@ -78,7 +80,7 @@ final class KeyboardBridgeServer: ObservableObject {
         running = true
         lastError = nil
         if !extensionSeen {
-            lastStatus = "待機中（127.0.0.1:\(KeyboardBridgeConfig.port)）"
+            show("Waiting (127.0.0.1:\(KeyboardBridgeConfig.port))", String(localized: "Waiting (127.0.0.1:\(Int(KeyboardBridgeConfig.port)))"))
         }
 
         acceptQueue.async { [weak self] in
@@ -170,6 +172,11 @@ final class KeyboardBridgeServer: ObservableObject {
         }
     }
 
+    private func show(_ english: String, _ shown: String) {
+        lastStatus = english
+        statusText = shown
+    }
+
     private func clearListenFDIfMatching(_ fd: Int32) {
         let stillSame: Bool = fdLock.withLock {
             let match = listenFD == fd
@@ -216,15 +223,15 @@ final class KeyboardBridgeServer: ObservableObject {
                     self.extensionSeen = true
                     if let ack = matchedAck {
                         switch ack.inserted {
-                        case true?: self.lastStatus = "連携済み（直近 \(ack.insertedLength) 文字を入力）"
-                        case false?: self.lastStatus = "連携済み（挿入前に中止）"
-                        case nil: self.lastStatus = "連携済み（入力未確認）"
+                        case true?: self.show("Linked (typed \(ack.insertedLength) characters last)", String(localized: "Linked (typed \(ack.insertedLength) characters last)"))
+                        case false?: self.show("Linked (stopped before inserting)", String(localized: "Linked (stopped before inserting)"))
+                        case nil: self.show("Linked (typing not confirmed)", String(localized: "Linked (typing not confirmed)"))
                         }
                         if let waiter = self.ackWaiters.removeValue(forKey: ack.id) {
                             waiter.resume(returning: ack)
                         }
                     } else {
-                        self.lastStatus = "連携済み（アプリ切替なし入力に対応）"
+                        self.show("Linked (types without switching apps)", String(localized: "Linked (types without switching apps)"))
                     }
                 }
                 return

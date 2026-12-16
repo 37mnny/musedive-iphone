@@ -10,9 +10,9 @@ struct ProbeError: LocalizedError {
 /// Credits: interoperates with the Manina AI (Henry Yuan) BLE application protocol.
 @MainActor
 final class AdvLink: NSObject, ObservableObject {
-    @Published private(set) var label = "未接続"
-    /// The connected board, by its advertised name and the board its status names: two boards can offer the same
-    /// service (the Cardputer and the Stack-Chan), and only one of them is the iPhone's pointer.
+    @Published private(set) var label = String(localized: "No board")
+    /// The connected board, by its advertised name and the board its status names, for display only: any ESP32
+    /// running the MuseDive firmware offers the same service, and several can be in reach.
     @Published private(set) var boardName = ""
     @Published private(set) var paired = false
     @Published private(set) var hid = false
@@ -33,6 +33,7 @@ final class AdvLink: NSObject, ObservableObject {
     private var statusPoll: Task<Void, Never>?
     private var wantedScan = false
     private var usedConnectedLookup = false
+    // Stored key: renaming it forgets the board an installed app last used.
     private static let lastBoardKey = "lastVerifiedCardputer"
 
     private static func uuid(_ suffix: String) -> CBUUID {
@@ -59,39 +60,30 @@ final class AdvLink: NSObject, ObservableObject {
         }
     }
 
-    private static func isSupportedBoardName(_ name: String?) -> Bool {
-        guard let name, !name.isEmpty else { return false }
-        return name.hasPrefix("CardputerAdv")
-            || name.hasPrefix("MuseGadget")
-            || name.hasPrefix("StackChan")
-            || name.hasPrefix("AgentFlick")
-    }
-
     private func scanIfReady() {
         guard wantedScan, board == nil else { return }
         guard central.state == .poweredOn else {
-            label = "Bluetoothをオンにしてください"
+            label = String(localized: "Turn on Bluetooth")
             return
         }
         if !usedConnectedLookup {
             usedConnectedLookup = true
             let last = UserDefaults.standard.string(forKey: Self.lastBoardKey)
             let known = central.retrieveConnectedPeripherals(withServices: [Self.service])
-            if let target = known.first(where: {
-                $0.identifier.uuidString == last || Self.isSupportedBoardName($0.name)
-            }) {
-                connectBoard(target, labelName: target.name ?? "Adv HID")
+            // Only boards that offer the AdvLink service are listed; the one used last goes first.
+            if let target = known.first(where: { $0.identifier.uuidString == last }) ?? known.first {
+                connectBoard(target, labelName: target.name ?? String(localized: "ESP32 board"))
                 return
             }
         }
-        label = "BLE HID デバイスを検索中"
+        label = String(localized: "Looking for the board over Bluetooth")
         central.scanForPeripherals(withServices: [Self.service])
         scanTimer?.cancel()
         scanTimer = Task {
             try? await Task.sleep(for: .seconds(12))
             guard !Task.isCancelled, board == nil else { return }
             central.stopScan()
-            label = "HID デバイスが見つかりません。電源とファームを確認"
+            label = String(localized: "No board found. Check its power and firmware.")
         }
     }
 
@@ -100,19 +92,20 @@ final class AdvLink: NSObject, ObservableObject {
         central?.stopScan()
         scanTimer?.cancel()
         if let board { central.cancelPeripheralConnection(board) }
-        reset("未接続")
+        reset(String(localized: "No board"))
     }
 
+    /// `message` is for the screen; a command still waiting for its answer ends with an English error (it goes to Muse).
     private func reset(_ message: String) {
-        finish(throwing: ProbeError(message))
+        finish(throwing: ProbeError("The connection to the ESP32 board ended before it answered."))
         statusPoll?.cancel()
         board = nil; cmd = nil; reply = nil; status = nil; net = nil
         paired = false; hid = false; label = message
     }
 
     func send(_ body: String) async throws {
-        guard paired, hid, let board, let cmd else { throw ProbeError("AdvをiPhoneのBluetooth入力として接続してください") }
-        guard current == nil else { throw ProbeError("前の入力の応答を待っています") }
+        guard paired, hid, let board, let cmd else { throw ProbeError("Connect the ESP32 board as the iPhone's Bluetooth input.") }
+        guard current == nil else { throw ProbeError("Still waiting for the answer to the previous input.") }
         let id = nextID
         nextID = nextID == UInt32.max ? 1 : nextID + 1
         try await withTaskCancellationHandler {
@@ -123,7 +116,7 @@ final class AdvLink: NSObject, ObservableObject {
                 timeout = Task {
                     try? await Task.sleep(for: .milliseconds(Int(Self.allowance(for: body) * 1000)))
                     guard !Task.isCancelled, current?.0 == id else { return }
-                    finish(throwing: ProbeError("Advから応答なし。入力の自動再送はしません"))
+                    finish(throwing: ProbeError("No answer from the ESP32 board. The input is not sent again automatically."))
                 }
                 board.writeValue(ProbeLogic.command(id, body), for: cmd, type: .withResponse)
             }
@@ -157,40 +150,41 @@ final class AdvLink: NSObject, ObservableObject {
               let hidState = json["hid"] as? String else { return }
         if hid && hidState != "ok" {
             // A late acknowledgement must not resume a partly executed gesture after reconnection.
-            finish(throwing: ProbeError("Bluetooth 入力が切れました"))
+            finish(throwing: ProbeError("The ESP32 board's Bluetooth input was lost."))
         }
         hid = hidState == "ok"
         if let kind = json["board"] as? String, !boardName.contains(kind) { boardName += " (\(kind))" }
-        if paired { label = (hid ? "接続済み" : "接続済み。iPhone側でBluetoothマウスをペアリング") + " — " + boardName }
+        if paired { label = hid ? String(localized: "Connected — \(boardName)") : String(localized: "Connected. Pair the Bluetooth mouse on the iPhone — \(boardName)") }
     }
 }
 
 extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeripheralDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if central.state != .poweredOn, board != nil { reset("Bluetoothが切断されました") }
+        if central.state != .poweredOn, board != nil { reset(String(localized: "Bluetooth was disconnected")) }
         scanIfReady()
     }
 
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                         advertisementData: [String: Any], rssi RSSI: NSNumber) {
         let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name ?? ""
-        // scanForPeripherals already filters by our 128-bit AdvLink service UUID; accept CardputerAdv, Stack-Chan/MuseGadget, etc.
-        guard wantedScan, board == nil, Self.isSupportedBoardName(name) || name.isEmpty else { return }
-        connectBoard(peripheral, labelName: name.isEmpty ? "Adv HID" : name)
+        // The scan asks only for the AdvLink service, so whatever answers runs the MuseDive firmware, whatever the
+        // board and its name; the name is only shown.
+        guard wantedScan, board == nil else { return }
+        connectBoard(peripheral, labelName: name.isEmpty ? String(localized: "ESP32 board") : name)
     }
 
     private func connectBoard(_ peripheral: CBPeripheral, labelName: String) {
         central.stopScan()
         scanTimer?.cancel()
         board = peripheral; peripheral.delegate = self
-        label = "\(labelName) に接続中"
+        label = String(localized: "Connecting to \(labelName)")
         boardName = labelName
         central.connect(peripheral)
         scanTimer = Task {
             try? await Task.sleep(for: .seconds(10))
             guard !Task.isCancelled, board === peripheral, !paired else { return }
             central.cancelPeripheralConnection(peripheral)
-            reset("Advへの接続が時間切れ")
+            reset(String(localized: "Connecting to the board timed out"))
             usedConnectedLookup = false; scanIfReady()
         }
     }
@@ -201,11 +195,11 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        if peripheral === board { reset("Advに接続できませんでした"); usedConnectedLookup = false; scanIfReady() }
+        if peripheral === board { reset(String(localized: "Could not connect to the board")); usedConnectedLookup = false; scanIfReady() }
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        if peripheral === board { reset("Advとの接続が切れました"); usedConnectedLookup = false; scanIfReady() }
+        if peripheral === board { reset(String(localized: "The board disconnected")); usedConnectedLookup = false; scanIfReady() }
     }
 
     private func fail(_ peripheral: CBPeripheral, _ message: String) {
@@ -216,14 +210,14 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard peripheral === board else { return }
         guard error == nil, let service = peripheral.services?.first(where: { $0.uuid == Self.service }) else {
-            fail(peripheral, "Adv用サービスが見つかりません"); return
+            fail(peripheral, String(localized: "The board does not offer the MuseDive service")); return
         }
         peripheral.discoverCharacteristics([Self.commandID, Self.replyID, Self.statusID, Self.netID], for: service)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         guard peripheral === board else { return }
-        if error != nil { fail(peripheral, "Advの通信設定を読み取れません"); return }
+        if error != nil { fail(peripheral, String(localized: "Cannot read the board's link settings")); return }
         for item in service.characteristics ?? [] {
             switch item.uuid {
             case Self.commandID: cmd = item
@@ -234,7 +228,7 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
             }
         }
         guard cmd != nil, let reply, let status, net != nil else {
-            fail(peripheral, "このAdvのファームは対象外です"); return
+            fail(peripheral, String(localized: "This board's firmware is not supported")); return
         }
         peripheral.setNotifyValue(true, for: reply)
         peripheral.setNotifyValue(true, for: status)
@@ -242,7 +236,7 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === board else { return }
-        if error != nil { fail(peripheral, "Advとのペアリングをやり直してください"); return }
+        if error != nil { fail(peripheral, String(localized: "Pair the board again")); return }
         if reply?.isNotifying == true, status?.isNotifying == true, let net, !paired {
             // Reading the encrypted characteristic requests normal system pairing.
             peripheral.readValue(for: net)
@@ -253,7 +247,7 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
         guard peripheral === board else { return }
         if let error {
             if characteristic.uuid == Self.netID {
-                fail(peripheral, "ペアリングできません: \(error.localizedDescription)")
+                fail(peripheral, String(localized: "Cannot pair: \(error.localizedDescription)"))
             }
             return
         }
@@ -263,7 +257,7 @@ extension AdvLink: @preconcurrency CBCentralManagerDelegate, @preconcurrency CBP
             scanTimer?.cancel()
             UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: Self.lastBoardKey)
             paired = true
-            label = (hid ? "接続済み" : "Bluetoothマウスを接続してください") + " — " + boardName
+            label = hid ? String(localized: "Connected — \(boardName)") : String(localized: "Connect the Bluetooth mouse — \(boardName)")
             if let status { peripheral.readValue(for: status) }
             statusPoll?.cancel()
             statusPoll = Task {

@@ -3,8 +3,8 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// The one owner of "what is Adv Pilot doing now": bringing the Cardputer and the capture up, waiting for an
-/// instruction, running a plan. Everything that may send input goes through here, one at a time.
+/// The one owner of "what is MuseDive doing now": bringing the board and the capture up, waiting for an
+/// instruction, running a plan or setting the phone up. Everything that may send input goes through here, one at a time.
 @MainActor
 final class PilotSession: ObservableObject {
     enum Phase: Equatable {
@@ -47,7 +47,7 @@ final class PilotSession: ObservableObject {
     static let shared = PilotSession()
     let clock = HostClock()
     @Published private(set) var phase = Phase.idle
-    @Published private(set) var note = "「準備して待機する」を押すと、Cardputer とつなぎ、画面を共有し、ポインタを合わせてから、Muse の指示を待ちます" { didSet { noteIsProblem = false } }
+    @Published private(set) var note = String(localized: "Press “Prepare and wait”: MuseDive connects the board, shares the screen and lines up the pointer, then waits for Muse.") { didSet { noteIsProblem = false } }
     @Published private(set) var noteIsProblem = false
     @Published private(set) var calibration: PointerCalibration?
     @Published private(set) var history = [Record]()
@@ -67,7 +67,7 @@ final class PilotSession: ObservableObject {
     /// window) has to step aside and may come back after.
     var pointerWorkBegins: (() async -> Void)?
     var pointerWorkEnds: (() async -> Void)?
-    /// Answers owed to the Cardputer. Its link carries one command at a time and a plan's commands must not find it
+    /// Answers owed to the board. Its link carries one command at a time and a plan's commands must not find it
     /// taken, so an answer goes out when nothing else is using the link.
     private var owed = [String]()
     private var answering: Task<Void, Never>?
@@ -76,14 +76,16 @@ final class PilotSession: ObservableObject {
     /// Stage notes of the last run (no screen text), for the diagnostics view and device tests.
     private(set) var trace = [String]()
     private var work: Task<Void, Never>?
-    /// What was stopped last, until it has let go of the Cardputer and the capture.
+    /// What was stopped last, until it has let go of the board and the capture.
     private var ending: Task<Void, Never>?
     private var current: UUID?
     private var leftTheFront = false
     /// What cancelled the last plan, when it was not the user's stop (that also ends the link to Muse).
     private(set) var stopCause: RunReport.StopCause?
     /// A stop that already wrote why the run ended; the cancelled run then leaves that note alone.
-    private var stopNoted = false
+    private(set) var stopNoted = false
+    /// "Let MuseDive set up the rest" (PilotSession+Setup.swift).
+    let selfSetup = SelfSetupState()
     private var executor: PlanExecutor?
     private var watchers = Set<AnyCancellable>()
 
@@ -104,7 +106,7 @@ final class PilotSession: ObservableObject {
         }.store(in: &watchers)
         screen.$isSharing.removeDuplicates().dropFirst().sink { [weak self] sharing in
             IntentTrace.note("sharing=\(sharing)")
-            if !sharing { self?.interrupted("画面の共有が止まりました") }
+            if !sharing { self?.interrupted(String(localized: "Screen sharing stopped")) }
         }.store(in: &watchers)
         link.onBoard = { [weak self] message in self?.received(message) }
         muse.onInvoke = { [weak self] command, params in
@@ -115,11 +117,12 @@ final class PilotSession: ObservableObject {
             }
             if self.screen.isSharing, !self.link.hid || !self.link.paired, command != "device.health" {
                 IntentTrace.note(CommandTrace.refused(command: command, why: "hid"))
-                return ["ok": false, "error": "The Cardputer's Bluetooth input to the iPhone is not connected. "
+                return ["ok": false, "error": "The ESP32 board's Bluetooth input to the iPhone is not connected. "
                         + "Wait until device.health shows hid_connected true."]
             }
-            if let verb = MuseActivity.verb(for: command), self.note != "Muse の操作: \(verb)" {
-                self.note = "Muse の操作: \(verb)"
+            if let verb = MuseActivity.verb(for: command) {
+                let doing = String(localized: "Muse at work: \(verb)")
+                if self.note != doing { self.note = doing }
             }
             let canPaint = !self.screenInUse
             self.commandsAtWork += 1
@@ -164,17 +167,17 @@ final class PilotSession: ObservableObject {
 
     func prepareAndWait(shareFirst: Bool = false) { start(shareFirst: shareFirst) { await $0.waitForInstructions() } }
     func resumeForShortcut() { start(unseen: true) { await $0.waitForInstructions() } }
-    func prepareOnly() { start { $0.phase = .ready; $0.note = "準備できました" } }
+    func prepareOnly() { start { $0.phase = .ready; $0.note = String(localized: "Ready") } }
     func runLocally(_ plan: PilotPlan) {
         start { session in
-            _ = await session.execute(plan, source: "この iPhone", limit: nil)
+            _ = await session.execute(plan, source: String(localized: "This iPhone"), limit: nil)
             guard !Task.isCancelled else { return }
             await session.settleAfterWork()
         }
     }
 
-    /// Nothing is awaited any more: the capture may stay on only while Adv Pilot itself is on screen.
-    private func settleAfterWork() async {
+    /// Nothing is awaited any more: the capture may stay on only while MuseDive itself is on screen.
+    func settleAfterWork() async {
         if UIApplication.shared.applicationState == .active, readiness.canWait {
             phase = .ready
         } else {
@@ -210,9 +213,9 @@ final class PilotSession: ObservableObject {
         start { session in
             defer { session.phase = session.readiness.canWait ? .ready : .idle; session.screen.measureColour(in: nil) }
             guard let calibration = session.calibration, UIApplication.shared.applicationState == .active else {
-                session.note = "\(AppName.display) を開いたまま試してください"; return
+                session.note = String(localized: "Keep \(AppName.display) open while testing"); return
             }
-            session.phase = .running("クリックテスト")
+            session.phase = .running(String(localized: "Click test"))
             let size = calibration.screen
             session.screen.measureColour(in: CGRect(x: region.minX / size.width, y: region.minY / size.height,
                                                     width: region.width / size.width, height: region.height / size.height))
@@ -222,7 +225,7 @@ final class PilotSession: ObservableObject {
                 if way.dx != 0 { try await session.link.send("move \(way.dx) 0 \(PointerCalibration.speed)") }
                 if way.dy != 0 { try await session.link.send("move 0 \(way.dy) \(PointerCalibration.speed)") }
                 await session.clock.sleep(0.2)
-                guard UIApplication.shared.applicationState == .active else { session.note = "\(AppName.display) から別の画面に移ったので、クリックテストをやめました"; return }
+                guard UIApplication.shared.applicationState == .active else { session.note = String(localized: "The screen left \(AppName.display), so the click test stopped"); return }
                 let sentAt = session.clock.now
                 try await session.link.send("click")
                 var colourChanged = false
@@ -232,17 +235,19 @@ final class PilotSession: ObservableObject {
                     if wasTapped(), colourChanged { break }
                 }
                 if wasTapped(), colourChanged { session.notePointerSeen() }
-                session.note = !wasTapped() ? "クリックが赤い四角に届きませんでした。くわしく › ポインタを合わせ直す を試してください"
-                    : colourChanged ? "成功: クリックが届き、共有した画面でも赤から緑に変わったのを確かめました"
-                    : "クリックは届きましたが、共有した画面では色の変化を確かめられませんでした"
+                session.note = !wasTapped() ? String(localized: "The click did not reach the red square. Try Details › Line up the pointer again.")
+                    : colourChanged ? String(localized: "Success: the click arrived, and the shared screen turned from red to green too.")
+                    : String(localized: "The click arrived, but the shared screen did not show the colour change.")
             } catch {
-                session.note = "Cardputer から返事がありませんでした: \(error.localizedDescription)"
+                session.note = String(localized: "No answer from the board: \(error.localizedDescription)")
             }
         }
     }
 
-    private func start(shareFirst: Bool = false, unseen: Bool = false, _ then: @escaping @MainActor (PilotSession) async -> Void) {
-        guard work == nil else { return }
+    /// `always` runs when the work ends, however it ends: also when the bring-up failed or the work was stopped.
+    func start(shareFirst: Bool = false, unseen: Bool = false, always: (@MainActor (PilotSession) -> Void)? = nil,
+               _ then: @escaping @MainActor (PilotSession) async -> Void) {
+        guard work == nil else { always?(self); return }
         let turn = UUID()
         current = turn
         let before = ending
@@ -250,6 +255,7 @@ final class PilotSession: ObservableObject {
             await before?.value
             guard let self else { return }
             if !Task.isCancelled, await bringUp(shareFirst: shareFirst, unseen: unseen), !Task.isCancelled { await then(self) }
+            always?(self)
             // A stopped task may end after the next one has started; only the task whose turn it is clears the slot.
             if current == turn { work = nil }
         }
@@ -257,7 +263,7 @@ final class PilotSession: ObservableObject {
 
     func stop(caller: StaticString = #function) {
         IntentTrace.note("stop by \(caller)")
-        halt("止めました。画面の共有と Muse とのつながりも切りました")
+        halt(String(localized: "Stopped. Screen sharing and the link to Muse are off too."))
     }
 
     /// Ends whatever is going on and leaves nothing behind that could act later: no capture, no relay that still
@@ -288,12 +294,13 @@ final class PilotSession: ObservableObject {
         if case .ready = phase { phase = .idle; Task { await screen.stop() } }
     }
 
-    /// Someone brought Adv Pilot back while a plan was at work elsewhere: the plan would go on clicking on this screen.
+    /// Someone brought MuseDive back while a plan was at work elsewhere: the plan would go on clicking on this screen.
+    /// Setting the phone up comes back to MuseDive on purpose.
     func cameToFront() {
-        guard leftTheFront, executor != nil else { return }
+        guard leftTheFront, executor != nil, !selfSetup.running else { return }
         stopCause = .appOpened
         executor?.cancel()
-        note = "\(AppName.display) を開いたので、動いていた手順を止めました"
+        note = String(localized: "\(AppName.display) was opened, so the running steps were stopped.")
         stopNoted = true
     }
 
@@ -312,11 +319,11 @@ final class PilotSession: ObservableObject {
             guard await requestSharing() else { return false }
         }
         if !link.hid || !link.paired {
-            phase = .preparing("Cardputer とつないでいます")
+            phase = .preparing(String(localized: "Connecting to the board"))
             link.find()
             guard await until(15, { self.link.hid && self.link.paired }) else {
                 if startingShare { await screen.stop() }
-                return fail("Cardputer に接続できません。電源と、iPhone の Bluetooth 設定での接続を確認してください")
+                return fail(String(localized: "Cannot connect to the board. Check that it is on and connected in the iPhone's Bluetooth settings."))
             }
         }
         if !screen.isSharing {
@@ -325,11 +332,11 @@ final class PilotSession: ObservableObject {
         if calibration == nil { calibration = savedCalibration() }
         if calibration == nil {
             guard !unseen else { return false }
-            phase = .preparing("シートを閉じると、ポインタ合わせを始めます")
+            phase = .preparing(String(localized: "Lining up the pointer starts when the sheet is closed"))
             // The system sheet floats over this app; clicks sent before it is gone would land on it.
             guard await until(60, { UIApplication.shared.applicationState == .active }),
                   await stays(0.8, { UIApplication.shared.applicationState == .active }) else {
-                return fail("\(AppName.display) が画面に出ていないので、ポインタを合わせられませんでした")
+                return fail(String(localized: "\(AppName.display) was not on screen, so the pointer could not be lined up"))
             }
             guard await calibratePointer() else { return false }
         }
@@ -337,37 +344,37 @@ final class PilotSession: ObservableObject {
     }
 
     private func requestSharing() async -> Bool {
-        phase = .preparing("画面の共有を用意しています")
+        phase = .preparing(String(localized: "Getting screen sharing ready"))
         guard await until(5, { self.screen.mayAsk && UIApplication.shared.applicationState == .active }) else {
-            return fail("\(AppName.display) を開いてください")
+            return fail(String(localized: "Open \(AppName.display)"))
         }
         let startup = talker.automaticStartup
         if startup && (!link.hid || !link.paired) {
-            phase = .preparing("Cardputer とつないでいます")
+            phase = .preparing(String(localized: "Connecting to the board"))
             link.find()
             // Bound the extra wait before offering manual consent if the board is offline.
             _ = await until(6, { self.link.hid && self.link.paired })
         }
-        guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return fail("\(AppName.display) を開いてください") }
+        guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return fail(String(localized: "Open \(AppName.display)")) }
         var reason: String?
         if startup {
             calibration = savedCalibration()
             let target = ShareStartup.Layout.current?.registeredPoint != nil
             switch ShareStartup.preflight(connected: link.hid && link.paired, calibrated: calibration != nil, target: target) {
             case .offline:
-                guard calibration != nil else { return fail("ポインタ合わせには Cardputer が要ります") }
-                reason = "Cardputer がつながっていません"
+                guard calibration != nil else { return fail(String(localized: "Lining up the pointer needs the board")) }
+                reason = String(localized: "The board is not connected")
             case .calibrate:
-                talker.preparationHint("ポインタを合わせています。画面に触れずにお待ちください")
+                talker.preparationHint(String(localized: "Lining up the pointer. Please do not touch the screen."))
                 guard await calibratePointer() else { return false }
-                if !target { reason = "この表示の設定（言語・文字の大きさなど）では、まだ自動で押せません" }
-            case .unmeasured: reason = "この表示の設定（言語・文字の大きさなど）では、まだ自動で押せません"
+                if !target { reason = Self.unmeasuredLayout }
+            case .unmeasured: reason = Self.unmeasuredLayout
             case .automatic: break
             }
         }
-        guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return fail("\(AppName.display) を開いてください") }
+        guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return fail(String(localized: "Open \(AppName.display)")) }
         let point = startup && reason == nil ? pickerPoint : nil
-        phase = .preparing("画面の共有を始めます。画面に触れずにお待ちください")
+        phase = .preparing(String(localized: "Starting screen sharing. Please do not touch the screen."))
         let manualLayout = startup && point == nil ? ShareStartup.Layout.current : nil
         let outcome = await presentPicker(at: point)
         guard !Task.isCancelled else { return false }
@@ -375,10 +382,11 @@ final class PilotSession: ObservableObject {
         case .missing:
             IntentTrace.note("picker missing")
             await screen.stop()
-            return fail("共有のシートが出ませんでした。もう一度押してください")
+            return fail(String(localized: "The sharing sheet did not appear. Press again."))
         case .presented:
-            let prefix = startup ? (reason ?? outcome ?? "途中で画面が変わりました") + "。" : ""
-            let hint = prefix + "「\(SystemPath.shareEntireScreen())」を押してください" + (startup ? "（丸ボタンでやめられます）" : "")
+            let press = String(localized: "Press “\(SystemPath.shareEntireScreen())”")
+            let why = reason ?? outcome ?? String(localized: "The screen changed on the way")
+            let hint = startup ? String(localized: "\(why). \(press) (the round button stops this)") : press
             phase = .preparing(hint)
             talker.preparationHint(hint)
         case .finished: break
@@ -393,16 +401,17 @@ final class PilotSession: ObservableObject {
             return false
         }) else {
             await screen.stop()
-            return fail("画面の共有が始まりませんでした。もう一度押してください")
+            return fail(String(localized: "Screen sharing did not start. Press again."))
         }
         guard !Task.isCancelled else { return false }
         if pickerState == .missing {
             await screen.stop()
-            return fail("共有のシートが閉じました。もう一度押してください")
+            return fail(String(localized: "The sharing sheet closed. Press again."))
         }
         if startup, screen.isSharing {
-            phase = .preparing("シートが残ったら、シートの外をタップしてください")
-            talker.preparationHint("シートが残ったら、外をタップしてください")
+            let hint = String(localized: "If the sheet stays, tap outside it")
+            phase = .preparing(hint)
+            talker.preparationHint(hint)
             await closeDisplaySheet(manualLayout: manualLayout)
         }
         return screen.isSharing || fail(screen.message)
@@ -416,14 +425,14 @@ final class PilotSession: ObservableObject {
     }
 
     private func adjustPointer() async -> Bool {
-        phase = .preparing("ポインタが見えるか確かめています")
+        phase = .preparing(String(localized: "Checking that the pointer shows"))
         let key = SetupProgress.Key.pointerSeen
         // Only a miss is kept from the probe: any change on screen (a clock, a banner) can pass it.
         if await pointerShows() == false {
             UserDefaults.standard.set(false, forKey: key)
-            return fail("ポインタが画面に出ていません。\(SystemPath.text(.assistiveTouch)) をオンにしてから、もう一度押してください")
+            return fail(Self.pointerMissing)
         }
-        phase = .preparing("ポインタを合わせています")
+        phase = .preparing(String(localized: "Lining up the pointer"))
         switch await calibrator.run(hands: link, clock: clock) {
         case .success(let found):
             notePointerSeen()
@@ -431,10 +440,10 @@ final class PilotSession: ObservableObject {
             UserDefaults.standard.set(SavedCalibration.encode(found), forKey: Self.savedCalibrationKey)
         case .failure(.noClick):
             UserDefaults.standard.set(false, forKey: key)
-            return fail("クリックが届きません。\(SystemPath.text(.assistiveTouch)) がオンか確かめてください")
-        case .failure(.notFrontmost): return fail("ポインタ合わせの途中で \(AppName.display) から別の画面に移りました。もう一度押してください")
-        case .failure(.inputFailed): return fail("Cardputer から返事がありませんでした")
-        case .failure(.implausible): return fail("ポインタの動きを測れませんでした。画面に触れずに、もう一度押してください")
+            return fail(String(localized: "Clicks do not arrive. Check that \(SystemPath.text(.assistiveTouch)) is on."))
+        case .failure(.notFrontmost): return fail(String(localized: "The screen left \(AppName.display) while the pointer was lined up. Press again."))
+        case .failure(.inputFailed): return fail(String(localized: "No answer from the board"))
+        case .failure(.implausible): return fail(String(localized: "The pointer's movement could not be measured. Press again without touching the screen."))
         }
         return true
     }
@@ -470,13 +479,13 @@ final class PilotSession: ObservableObject {
         dropBoardJobs()
         phase = .waiting
         waitEnds = waitSeconds > 0 ? Date().addingTimeInterval(Double(waitSeconds)) : nil
-        note = "Muse がこの iPhone の画面を見て、操作できます。使い終わったら「止める」を押してください"
+        note = Self.waitingNote
         keyboard.start()
         if listenToMuse, muse.paired { muse.connect() }
         var nextLookup: Double?
         while !Task.isCancelled, readiness.canWait, waitEnds.map({ $0 > Date() }) ?? true {
             guard prepared else {
-                if nextLookup == nil { note = "Cardputer がつながるのを待っています。それまで Muse は何もできません" }
+                if nextLookup == nil { note = String(localized: "Waiting for the board to connect. Until then Muse can do nothing.") }
                 // A BLE scan gives up after 12 s. Retry only while still waiting for instructions.
                 if nextLookup.map({ clock.now >= $0 }) ?? true {
                     link.find()
@@ -487,7 +496,7 @@ final class PilotSession: ObservableObject {
             }
             if nextLookup != nil {
                 nextLookup = nil
-                note = "Cardputer がつながりました。指示を待っています"
+                note = String(localized: "The board is connected. Waiting for instructions.")
             }
             if listenToMuse, muse.paired, !muse.connected { muse.connect() }
             if talker.automaticStartup { await clock.sleep(0.1); continue }
@@ -538,7 +547,7 @@ final class PilotSession: ObservableObject {
         dropBoardJobs()
         if bridge.connected { _ = try? await bridge.next(armed: false) }
         waitEnds = nil
-        note = "待つ時間が過ぎたので、待機をやめました"
+        note = String(localized: "The waiting time is over, so MuseDive stopped waiting.")
         await settleAfterWork()
     }
 
@@ -550,11 +559,11 @@ final class PilotSession: ObservableObject {
             await report(job, "blocked")
             return
         }
-        let result = await execute(plan, source: "連携サービス", limit: left - 4)
+        let result = await execute(plan, source: String(localized: "Linked service"), limit: left - 4)
         await report(job, result.outcome.rawValue)
     }
 
-    /// An instruction from the Cardputer counts only while the user has the app waiting for one. A line the board
+    /// An instruction from the board counts only while the user has the app waiting for one. A line the board
     /// repeats is not a second instruction: it is ignored while the first is waiting or at work, and given the
     /// first one's answer afterwards.
     private func received(_ message: BoardLine.Message) {
@@ -580,7 +589,7 @@ final class PilotSession: ObservableObject {
     private func handle(_ job: BoardJob) async {
         var outcome = RunReport.Outcome.blocked
         if let plan = try? PlanText.parse(job.planText) {
-            outcome = await execute(plan, source: "Cardputer", limit: nil).outcome
+            outcome = await execute(plan, source: String(localized: "Board"), limit: nil).outcome
         }
         answer(job, outcome)
     }
@@ -621,64 +630,91 @@ final class PilotSession: ObservableObject {
     private func report(_ job: RelayBridge.Job, _ state: String) async {
         let bridge = bridge
         let sent = await Task { (try? await bridge.finish(job, state: state)) != nil }.value
-        note = sent ? "連携サービスに結果を返しました（\(state)）" : "連携サービスへ結果を返せませんでした"
+        note = sent ? String(localized: "Sent the result to the linked service (\(state))") : String(localized: "Could not send the result to the linked service")
     }
 
     // MARK: Running a plan
 
     func execute(_ plan: PilotPlan, source: String, limit: Double?) async -> RunReport {
-        guard let calibration, prepared else {
-            return RunReport(outcome: .blocked, reason: .captureLost, failedStep: nil, steps: [])
+        // A plan asked for by Muse while waiting runs inside the wait: afterwards it is still waiting.
+        let waitingBefore = phase == .waiting
+        let count = plan.steps.count
+        let ran = await withRunner { runner in
+            stepProgress = 1 / Double(max(1, count))
+            defer { stepProgress = 0 }
+            phase = .running(Self.stepText(1, of: count))
+            runner.onStep = { [weak self] index in
+                self?.stepProgress = Double(index + 1) / Double(max(1, count))
+                self?.phase = .running(Self.stepText(index + 1, of: count))
+            }
+            // 25 s to get going plus 15 s per step covers the slowest path measured (searching back through an app's pages).
+            let budget = min(limit ?? .infinity, min(150, 25 + 15 * Double(count)))
+            let report = await runner.run(plan, deadline: clock.now + budget)
+            IntentTrace.note(report.traceLine(of: count))
+            // The runner's notes hold stage names, counts and positions, never text read from the screen.
+            if report.outcome != .verified { for line in trace.suffix(12) { IntentTrace.note("plan| " + line) } }
+            #if DEBUG
+            if let failed = report.failedStep, [.labelNotFound, .notSeen, .labelAmbiguous].contains(report.reason) {
+                var asked = Set<String>()
+                if case .tap(let labels) = plan.steps[failed] { asked = Set(labels.map(ScreenText.fold)) }
+                if case .see(let labels) = plan.steps[failed] { asked = Set(labels.map(ScreenText.fold)) }
+                for line in screen.store.nearMisses(asked) { trace.append("near miss " + line) }
+            }
+            #endif
+            return report
         }
+        guard let report = ran else { return RunReport(outcome: .blocked, reason: .captureLost, failedStep: nil, steps: []) }
+        if waitingBefore, case .running = phase { phase = .waiting }
+        history.insert(Record(at: Date(), source: source, plan: plan, report: report), at: 0)
+        if history.count > 20 { history.removeLast() }
+        if report.reason == .cancelled && stopNoted { return report }
+        note = report.outcome == .verified ? String(localized: "It worked (checked on screen)") : String(localized: "Stopped: \(report.reason.explanation)")
+        noteIsProblem = report.outcome != .verified
+        return report
+    }
+
+    /// Hands a new executor to `body` as the session's run, for a plan or for setting the phone up: a stop, a lost
+    /// board, lost sharing or MuseDive brought to the front cancel it alike. nil when the session is not prepared.
+    func withRunner<T>(_ body: (PlanExecutor) async -> T) async -> T? {
+        guard let calibration, prepared else { return nil }
         let runner = PlanExecutor(hands: link, eyes: screen, clock: clock, calibration: calibration,
                                   policy: SafetyPolicy(allowTyping: allowTyping))
         executor = runner
         stopNoted = false
         stopCause = nil
-        // A plan asked for by Muse while waiting runs inside the wait: afterwards it is still waiting.
-        let waitingBefore = phase == .waiting
         leftTheFront = UIApplication.shared.applicationState == .background
-        let count = plan.steps.count
-        stepProgress = 1 / Double(max(1, count))
-        defer { stepProgress = 0 }
-        phase = .running("手順 1/\(count)")
-        runner.onStep = { [weak self] index in
-            self?.stepProgress = Double(index + 1) / Double(max(1, count))
-            self?.phase = .running("手順 \(index + 1)/\(count)")
-        }
         trace = []
-        // An answer to the Cardputer may be on its way; the plan's first command must not run into it.
+        // An answer to the board may be on its way; the run's first command must not run into it.
         _ = await until(2) { !self.link.busy }
         let began = clock.now
         runner.trace = { [weak self] line in
             guard let self else { return }
             trace.append(String(format: "%.1fs %@", clock.now - began, line))
         }
-        // 25 s to get going plus 15 s per step covers the slowest path measured (searching back through an app's pages).
-        let budget = min(limit ?? .infinity, min(150, 25 + 15 * Double(count)))
         screen.onUnsettled = runner.trace
-        let report = await runner.run(plan, deadline: clock.now + budget)
+        let result = await body(runner)
         screen.onUnsettled = nil
-        IntentTrace.note(report.traceLine(of: count))
-        // The runner's notes hold stage names, counts and positions, never text read from the screen.
-        if report.outcome != .verified { for line in trace.suffix(12) { IntentTrace.note("plan| " + line) } }
-        #if DEBUG
-        if let failed = report.failedStep, [.labelNotFound, .notSeen, .labelAmbiguous].contains(report.reason) {
-            var asked = Set<String>()
-            if case .tap(let labels) = plan.steps[failed] { asked = Set(labels.map(ScreenText.fold)) }
-            if case .see(let labels) = plan.steps[failed] { asked = Set(labels.map(ScreenText.fold)) }
-            for line in screen.store.nearMisses(asked) { trace.append("near miss " + line) }
-        }
-        #endif
         executor = nil
-        if waitingBefore, case .running = phase { phase = .waiting }
         screen.want([])
-        history.insert(Record(at: Date(), source: source, plan: plan, report: report), at: 0)
-        if history.count > 20 { history.removeLast() }
-        if report.reason == .cancelled && stopNoted { return report }
-        note = report.outcome == .verified ? "完了しました（画面で確認済み）" : "中止しました: \(report.reason.explanation)"
-        noteIsProblem = report.outcome != .verified
-        return report
+        return result
+    }
+
+    static func stepText(_ step: Int, of count: Int) -> String { String(localized: "Step \(step)/\(count)") }
+    static var waitingNote: String {
+        String(localized: "Muse can see this iPhone's screen and operate it. Press “Stop” when you are finished.")
+    }
+    static var pointerMissing: String {
+        String(localized: "The pointer is not on screen. Turn on \(SystemPath.text(.assistiveTouch)), then press again.")
+    }
+    private static var unmeasuredLayout: String {
+        String(localized: "With these display settings (language, text size and so on) the sharing button cannot be pressed automatically yet")
+    }
+
+    /// What the home and setup screens show while a run that is not a plan goes on, and what it ended with.
+    func show(running text: String) { phase = .running(text) }
+    func tell(_ text: String, problem: Bool = false) {
+        note = text
+        noteIsProblem = problem
     }
 
     #if DEBUG
@@ -707,23 +743,23 @@ final class PilotSession: ObservableObject {
 extension RunReport.Reason {
     var explanation: String {
         switch self {
-        case .ok: "問題なし"
-        case .policy: "安全のため実行しない操作が含まれています"
-        case .cancelled: "途中で止めました"
-        case .deadline: "時間切れ"
-        case .captureLost: "画面の共有が止まりました"
-        case .inputFailed: "Cardputer から返事がありませんでした"
-        case .homeNotReached: "ホーム画面に戻れませんでした"
-        case .searchNotOpened: "検索を開けませんでした"
-        case .appNotFound: "検索結果にアプリが見つかりません"
-        case .appNotOpened: "アプリが開いたことを確認できません"
-        case .labelNotFound: "指定の文字が画面に見つかりません"
-        case .labelAmbiguous: "指定の文字が複数あり、どれを押すか決められません"
-        case .pointerNotConfirmed: "ポインタの位置を確認できないため押しませんでした"
-        case .targetMoved: "押す直前に画面が変わったため押しませんでした"
-        case .notSeen: "結果の画面を確認できません"
-        case .noEffect: "操作しても画面が変わりませんでした"
-        case .nothingChecked: "最後の操作の結果を確かめる手順（SEE）がありません"
+        case .ok: String(localized: "No problem")
+        case .policy: String(localized: "It contains an operation that is never run, for safety")
+        case .cancelled: String(localized: "Stopped on the way")
+        case .deadline: String(localized: "Out of time")
+        case .captureLost: String(localized: "Screen sharing stopped")
+        case .inputFailed: String(localized: "No answer from the board")
+        case .homeNotReached: String(localized: "Could not get back to the Home Screen")
+        case .searchNotOpened: String(localized: "Could not bring up Search")
+        case .appNotFound: String(localized: "The app is not in the search results")
+        case .appNotOpened: String(localized: "Could not confirm that the app came up")
+        case .labelNotFound: String(localized: "The given text is not on screen")
+        case .labelAmbiguous: String(localized: "The given text is on screen more than once, so it is unclear which to press")
+        case .pointerNotConfirmed: String(localized: "Not pressed: the pointer's position could not be confirmed")
+        case .targetMoved: String(localized: "Not pressed: the screen changed just before")
+        case .notSeen: String(localized: "Could not confirm the resulting screen")
+        case .noEffect: String(localized: "The screen did not change after the operation")
+        case .nothingChecked: String(localized: "No step (SEE) checks the result of the last operation")
         }
     }
 }

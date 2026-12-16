@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSBluetoothAlwaysUsageDescription": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つないだ ESP32 ボードを通して、この iPhone のポインタを動かし、文字を打ちます。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話しかけた声を、つないだ Muse に指示として送ります。声はこの iPhone に保存しません。"
+          }
+        }
+      }
+    },
+    "NSScreenCaptureUsageDescription": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を共有している間、Muse の指示で操作するたびに、画面から読み取った文字を Muse に送ります。求められた時は画面の画像も送ります。送った画像は Muse の側に残ることがあります（最後の 1 枚は Muse の VM にファイルとしても置かれます）。この iPhone に録画は残しません。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

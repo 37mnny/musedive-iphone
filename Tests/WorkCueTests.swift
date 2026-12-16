@@ -53,7 +53,7 @@ let preparing = AgentFace.at(1, phase: .preparing, ready: true, speaking: false,
 expectEqual(WorkCue.face(preparing, overlay: .working, phase: .preparing), preparing)
 let resting = AgentFace.at(1, phase: .idle, ready: true, speaking: false, level: 0)
 expectEqual(WorkCue.face(resting, overlay: .working, phase: .idle), .working)
-expectEqual(WorkCue.face(resting, overlay: .result(ok: false), phase: .idle).caption, "とまったよ ✕")
+expectEqual(WorkCue.face(resting, overlay: .result(ok: false), phase: .idle).caption, AgentFace.resultCaption(ok: false))
 expectEqual(WorkCue.face(resting, overlay: .result(ok: false), phase: .idle).mood, resting.mood)
 expectEqual(WorkCue.face(resting, overlay: nil, phase: .idle), resting)
 for ok in [false, true] {

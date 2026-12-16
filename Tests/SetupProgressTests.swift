@@ -10,10 +10,11 @@ for paired in [false, true] {
 setup = SetupProgress()
 expectEqual(setup.doneCount, 0)
 setup.microphone = .denied
-expectEqual(setup.homeHint, .museNotPaired)
-setup.musePaired = true
+// The hints follow the checklist: AssistiveTouch, then Muse, then the permissions.
 expectEqual(setup.homeHint, .assistiveTouchOff)
 setup.assistiveTouch = true
+expectEqual(setup.homeHint, .museNotPaired)
+setup.musePaired = true
 expectEqual(setup.homeHint, .microphoneDenied)
 setup.microphone = .granted
 expectEqual(setup.homeHint, .liveActivitiesOff)
@@ -24,7 +25,7 @@ setup.notifications = .denied
 expect(setup.done(.permissions))
 setup.keyboardSeen = true
 setup.roundButtonUsed = true
-setup.cardputerSeen = true
+setup.boardSeen = true
 expectEqual(setup.doneCount, setup.total)
 expect(setup.allDone)
 expectEqual(setup.total, SetupProgress.Item.allCases.count)
@@ -54,4 +55,25 @@ for api in [false, true] {
         expectEqual(state.homeHint, api || pointer ? nil : .assistiveTouchOff)
     }
 }
+
+// The checklist runs in the order it is done in: the board first, the keyboard last.
+expectEqual(SetupProgress.Item.allCases, [.board, .assistiveTouch, .muse, .permissions, .roundButton, .keyboard])
+expectEqual(SetupProgress.Item.allCases.map(\.tag), ["board", "touch", "muse", "voice", "button", "keyboard"])
+
+// A round button or a keyboard that MuseDive set up itself counts before it is first used.
+var handedOver = SetupProgress()
+expect(!handedOver.done(.roundButton) && !handedOver.done(.keyboard))
+handedOver.roundButtonAssigned = true
+handedOver.keyboardEnabled = true
+expect(handedOver.done(.roundButton) && handedOver.done(.keyboard))
+
+// "Let MuseDive set up the rest" needs the board and a pointer that works.
+var helper = SetupProgress()
+expect(!helper.canSetUpRest)
+helper.boardSeen = true
+expect(!helper.canSetUpRest)
+helper.assistiveTouch = true
+expect(helper.canSetUpRest)
+helper.boardSeen = false
+expect(!helper.canSetUpRest)
 finish("SetupProgress")

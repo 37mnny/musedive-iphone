@@ -15,7 +15,7 @@ final class RelayBridge: ObservableObject {
     private struct Poll: Decodable { let task: Job? }
     private struct Ack: Decodable { let ok: Bool }
     @Published private(set) var connected = false
-    @Published var label = "未ペアリング"
+    @Published var label = String(localized: "Not paired")
     private var keys: Keys?
     private let origin: URL?
     var configured: Bool { origin != nil }
@@ -39,44 +39,44 @@ final class RelayBridge: ObservableObject {
         var item: CFTypeRef?
         if SecItemCopyMatching(q as CFDictionary,&item)==errSecSuccess,
            let bytes=item as? Data,let v=try? JSONDecoder().decode(Keys.self,from:bytes) {
-            keys=v; connected=true; label="ペアリング済み（待機オフ）"
+            keys=v; connected=true; label=String(localized: "Paired (not waiting)")
         }
     }
     func pair(gateway: String, code: String) async {
         let gateway = gateway.trimmingCharacters(in:.whitespacesAndNewlines)
         let code = code.trimmingCharacters(in:.whitespacesAndNewlines)
         guard (20...2048).contains(gateway.count), !gateway.unicodeScalars.contains(where:{ CharacterSet.whitespacesAndNewlines.contains($0) }),
-              code.range(of:"^[0-9a-f]{48}$",options:.regularExpression) != nil else { label="接続キーまたはペアリングコードの形式を確認"; return }
+              code.range(of:"^[0-9a-f]{48}$",options:.regularExpression) != nil else { label=String(localized: "Check the format of the connection key and the pairing code"); return }
         do {
-            label="ペアリング中"
+            label=String(localized: "Pairing")
             let answer:Pair=try await post("phone/pair",gateway:gateway,device:nil,body:["code":code])
-            guard answer.device_token.range(of:"^[0-9a-f]{64}$",options:.regularExpression) != nil else { throw ProbeError("接続先が不正") }
+            guard answer.device_token.range(of:"^[0-9a-f]{64}$",options:.regularExpression) != nil else { throw ProbeError(String(localized: "The service answered with something unexpected")) }
             let pair=Keys(gateway:gateway,device:answer.device_token)
             let data=try JSONEncoder().encode(pair)
             SecItemDelete(Self.query as CFDictionary)
             var attrs=Self.query
             attrs[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly
             attrs[kSecValueData as String]=data
-            guard SecItemAdd(attrs as CFDictionary,nil)==errSecSuccess else { throw ProbeError("キーを保存できません") }
-            keys=pair; connected=true; label="ペアリング済み（待機オフ）"
+            guard SecItemAdd(attrs as CFDictionary,nil)==errSecSuccess else { throw ProbeError(String(localized: "Cannot save the key")) }
+            keys=pair; connected=true; label=String(localized: "Paired (not waiting)")
         } catch { label=error.localizedDescription }
     }
     func forget() {
         SecItemDelete(Self.query as CFDictionary)
-        keys=nil; connected=false;label="未ペアリング"
+        keys=nil; connected=false;label=String(localized: "Not paired")
     }
     func next(armed: Bool) async throws -> Job? {
-        guard let keys else { throw ProbeError("先にペアリングしてください") }
+        guard let keys else { throw ProbeError(String(localized: "Pair first")) }
         let p:Poll=try await post("phone/next",gateway:keys.gateway,device:keys.device,body:["armed":armed])
         return p.task
     }
     func finish(_ job:Job, state:String) async throws {
-        guard let keys else { throw ProbeError("ペアリングが解除されました") }
+        guard let keys else { throw ProbeError(String(localized: "The pairing was removed")) }
         let ack:Ack=try await post("phone/result",gateway:keys.gateway,device:keys.device,body:["id":job.id,"state":state])
-        guard ack.ok else { throw ProbeError("結果を送れません") }
+        guard ack.ok else { throw ProbeError(String(localized: "Cannot send the result")) }
     }
     private func post<R:Decodable>(_ path:String,gateway:String,device:String?,body:[String:Any]) async throws -> R {
-        guard let origin, let gatewayHeader, origin.scheme == "https" || origin.host == "localhost" else { throw ProbeError("連携先が設定されていません") }
+        guard let origin, let gatewayHeader, origin.scheme == "https" || origin.host == "localhost" else { throw ProbeError(String(localized: "No linked service is configured")) }
         let url=origin.appendingPathComponent(path)
         var req=URLRequest(url:url);req.httpMethod="POST";req.setValue("application/json",forHTTPHeaderField:"Content-Type")
         req.setValue("Bearer "+gateway,forHTTPHeaderField:gatewayHeader)
@@ -84,7 +84,7 @@ final class RelayBridge: ObservableObject {
         req.httpBody=try JSONSerialization.data(withJSONObject:body)
         let (data,response)=try await client.data(for:req)
         guard let http=response as? HTTPURLResponse, http.statusCode==200, data.count<12000 else {
-            throw ProbeError("接続先が応答しません（\((response as? HTTPURLResponse)?.statusCode ?? 0)）")
+            throw ProbeError(String(localized: "The service does not answer (\((response as? HTTPURLResponse)?.statusCode ?? 0))"))
         }
         return try JSONDecoder().decode(R.self,from:data)
     }

@@ -76,7 +76,7 @@ final class PhoneController {
         if command != "phone.type" { lastTapPoint = nil }
         defer { if command == "phone.type" { lastTapPoint = nil } }
         guard session.prepared, let cal = session.calibration else {
-            return fail("iPhone not ready: open \(AppName.display) and tap 準備して待機する (hid=\(session.link.hid), screen=\(session.screen.isSharing), calibrated=\(session.calibration != nil))")
+            return fail("iPhone not ready: open \(AppName.display) and tap “Prepare and wait” (準備して待機する on a Japanese iPhone) (hid=\(session.link.hid), screen=\(session.screen.isSharing), calibrated=\(session.calibration != nil))")
         }
 
         switch command {
@@ -358,7 +358,7 @@ final class PhoneController {
         }
     }
 
-    /// Sends ASCII text via Cardputer HID. Because Cardputer's `ble_link.cpp` calls `v.trim()` on every
+    /// Sends ASCII text via the board HID. Because the firmware's `ble_link.cpp` calls `v.trim()` on every
     /// BLE line, leading/trailing spaces are sent as explicit `key space` commands so no space is lost.
     private func sendTypeChunked(_ ascii: String, session: PilotSession) async throws {
         var idx = ascii.startIndex
@@ -370,7 +370,7 @@ final class PhoneController {
                 continue
             }
             var end = ascii.index(idx, offsetBy: 36, limitedBy: ascii.endIndex) ?? ascii.endIndex
-            // Avoid ending a `type` chunk on a space (which Cardputer's `v.trim()` would strip).
+            // Avoid ending a `type` chunk on a space (which the firmware's `v.trim()` would strip).
             while end > idx, ascii[ascii.index(before: end)] == " " {
                 end = ascii.index(before: end)
             }
@@ -383,7 +383,7 @@ final class PhoneController {
         }
     }
 
-    /// Types ASCII text via Cardputer HID. If iOS hardware keyboard was left in Japanese Romaji mode
+    /// Types ASCII text via the board HID. If iOS hardware keyboard was left in Japanese Romaji mode
     /// (causing kana instead of ASCII to appear), cancels the composition with Esc, toggles language
     /// via Ctrl+Space, and retypes cleanly.
     private func typeASCIISegment(_ str: String, session: PilotSession) async throws -> Bool {

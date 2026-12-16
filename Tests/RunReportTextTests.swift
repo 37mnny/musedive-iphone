@@ -18,7 +18,7 @@ expectEqual(unchecked.failureText(of: 1),
 // A stopped run says what stopped it, when the app knows.
 let dropped = RunReport(outcome: .notVerified, reason: .cancelled, failedStep: 0, steps: [.init(index: 0, reason: .cancelled, seconds: 6.7)])
 expectEqual(dropped.failureText(of: 5, stoppedBy: .inputLost),
-            "plan not verified (cancelled: bluetooth input lost) at step 1 of 5. The Cardputer's Bluetooth input to the iPhone dropped. "
+            "plan not verified (cancelled: bluetooth input lost) at step 1 of 5. The ESP32 board's Bluetooth input to the iPhone dropped. "
             + "Other commands are refused until it is back: wait until device.health shows hid_connected true, "
             + "then check the screen with phone.screen before going on.")
 expectEqual(dropped.failureText(of: 5, stoppedBy: .appOpened),

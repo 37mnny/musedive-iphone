@@ -58,7 +58,7 @@ Scripts/device.sh uitest TalkShortcutTests/testMeasurePicker 'PICKER_SHARE=画�
 
 ## MuseDive の表示確認
 
-`bash Scripts/sim-shots.sh` は iOS 27.2 の iPhone 14 と iPhone 17 Pro シミュレータを使います。
+`bash Scripts/sim-shots.sh` は iOS 27.2 の iPhone 14 と iPhone 17 Pro シミュレータを使います。表示は日本語で、英語は `ADVPILOT_SIM_LANG=en bash Scripts/sim-shots.sh`（`build/shots-en/` に出ます）。
 画面共有は使えません。見本を `build/shots/` に出して、ライトとダーク、大きい文字で確かめます。
 ホームと会話では下端 16% を空け、会話の準備中は (195,496) の上下 40 pt も空けます。
 色付きの小さい文字は背景とのコントラスト比を 4.5:1 以上にします。

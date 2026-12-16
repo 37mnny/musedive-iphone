@@ -1,12 +1,12 @@
 import Foundation
 
-/// An instruction that reaches the app from the Cardputer itself, for example from a voice assistant running on it.
+/// An instruction that reaches the app from the board itself, for example from a voice assistant running on it.
 struct BoardJob: Equatable, Sendable {
     let id: String
     let planText: String
 }
 
-/// Lines exchanged with the Cardputer about such instructions, on the link that already carries the input commands:
+/// Lines exchanged with the board about such instructions, on the link that already carries the input commands:
 /// the board announces `job <id> <plan on one line>` and may take it back with `jobcancel <id>`; the app answers
 /// with the command `jobdone <id> <outcome>`.
 enum BoardLine {

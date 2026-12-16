@@ -46,7 +46,7 @@ struct HomeStage: View {
                         Text(AppName.full.lowercased()).font(.system(.headline, design: .monospaced, weight: .bold))
                             .lineLimit(1).minimumScaleFactor(0.36)
                         Spacer(minLength: 8)
-                        Button("くわしく", action: actions.details).buttonStyle(InstrumentKey())
+                        Button("Details", action: actions.details).buttonStyle(InstrumentKey())
                             .font(.footnote.bold()).fixedSize().accessibilityIdentifier("details")
                     }
                     display(min(360, bounds.size.width - 48), height: bounds.size.height)
@@ -98,9 +98,9 @@ struct HomeStage: View {
         }
         .buttonStyle(.plain).frame(maxWidth: .infinity)
         .accessibilityIdentifier("talk")
-        .accessibilityLabel("話しかける")
-        .accessibilityValue(snapshot.expiry.map { "\($0) まで待機" } ?? "")
-        .accessibilityHint("準備から聞き取りまで続けて行います")
+        .accessibilityLabel("Talk")
+        .accessibilityValue(snapshot.expiry.map { String(localized: "Waiting until \($0)") } ?? "")
+        .accessibilityHint("Prepares, then listens, in one go")
     }
 
     private var status: some View {
@@ -113,7 +113,7 @@ struct HomeStage: View {
                     .foregroundStyle(snapshot.noteIsProblem ? Theme.caution : Theme.ink2)
                     .accessibilityIdentifier("note")
             }
-            if let problem = snapshot.bridgeProblem { Text("連携サービス: \(problem)").foregroundStyle(Theme.caution) }
+            if let problem = snapshot.bridgeProblem { Text("Linked service: \(problem)").foregroundStyle(Theme.caution) }
             if let hint = snapshot.hint {
                 Button(action: actions.openSetup) {
                     HStack {
@@ -128,15 +128,15 @@ struct HomeStage: View {
                 .buttonStyle(.plain).accessibilityIdentifier("setup-hint")
             }
             Text(snapshot.talkStatus).foregroundStyle(Theme.ink2).accessibilityIdentifier("talk-status")
-            if !snapshot.heard.isEmpty { Text("あなた「\(snapshot.heard)」").foregroundStyle(Theme.ink2) }
-            if !snapshot.reply.isEmpty { Text("Muse「\(snapshot.reply)」") }
+            if !snapshot.heard.isEmpty { Text("You: “\(snapshot.heard)”").foregroundStyle(Theme.ink2) }
+            if !snapshot.reply.isEmpty { Text("Muse: “\(snapshot.reply)”") }
         }
     }
 
     private var avatarShown: Bool { AgentBubble.offered || snapshot.bubbleActive }
 
     private var micNote: some View {
-        Text("アバター表示中はマイクが開いたままです（画面上部のオレンジの点）。")
+        Text("While the avatar is out, the microphone stays open (the orange dot at the top of the screen).")
             .font(.footnote).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -155,7 +155,7 @@ struct HomeStage: View {
         Button {
             actions.primary()
         } label: {
-            Text(snapshot.active ? "止める" : "準備して待機する")
+            Text(snapshot.active ? "Stop" : "Prepare and wait")
                 .font(Theme.Typography.button).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: Theme.Size.primary - 16)
         }
@@ -174,13 +174,13 @@ struct HomeStage: View {
                 let pose = MusePose(snapshot.face)
                 let color = pose.mode == .off ? MusePose(HomeStage.face(for: .ready)).accent : pose.accent
                 LED(color: Color(cgColor: color), lit: snapshot.bubbleActive)
-                Text(snapshot.bubbleActive ? "アバターをしまう" : "アバターを出す")
+                Text(snapshot.bubbleActive ? "Put the avatar away" : "Show the avatar")
             }
         }
         .fixedSize(horizontal: !type.isAccessibilitySize, vertical: true)
         .accessibilityIdentifier("bubble")
         if snapshot.showPrepareAgain {
-            Button("準備し直す", action: actions.prepareAgain).accessibilityIdentifier("bubble-prepare")
+            Button("Prepare again", action: actions.prepareAgain).accessibilityIdentifier("bubble-prepare")
         }
     }
 }
@@ -188,10 +188,10 @@ struct HomeStage: View {
 private extension SetupProgress.Hint {
     var text: String {
         switch self {
-        case .museNotPaired: "Muse とまだつないでいません"
-        case .assistiveTouchOff: "AssistiveTouch をオンにしてください。オンなのに出る時は、くわしく › クリックテストで確かめると消えます"
-        case .microphoneDenied: "マイクが許可されていません"
-        case .liveActivitiesOff: "ライブアクティビティがオフです"
+        case .museNotPaired: String(localized: "Muse is not connected yet")
+        case .assistiveTouchOff: String(localized: "Turn on AssistiveTouch. If this shows although it is on, check it with Details › Click test and it goes away.")
+        case .microphoneDenied: String(localized: "The microphone is not allowed")
+        case .liveActivitiesOff: String(localized: "Live Activities are off")
         }
     }
 }

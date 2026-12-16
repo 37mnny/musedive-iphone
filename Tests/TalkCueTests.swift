@@ -9,23 +9,30 @@ for phase in phases {
         let sending = phase == .listening
         expectEqual(AgentPress.on(phase, ready: true, pilotAtWork: false), sending ? .send : .stop)
         // A press ends the conversation; what Muse already does on the phone may go on, so no promise to stop it.
-        expect(phase.hint.contains(sending ? "送信" : "会話をやめ"), phase.hint)
-        expect(!phase.hint.contains("停止"), phase.hint)
+        expect(phase.hint.contains(sending ? "send" : "end the conversation"), phase.hint)
+        expect(Catalog.japanese(phase.hint)?.contains(sending ? "送信" : "会話をやめ") == true, phase.hint)
+        expect(!phase.hint.lowercased().contains("stop") && Catalog.japanese(phase.hint)?.contains("停止") == false, phase.hint)
     }
 }
 for phase in phases {
     // The talk screen in the app has its own buttons; there is nothing to "press again" on it.
     let detail = phase.inAppDetail(phase.hint)
-    expect(!detail.contains("もう一度押す"), detail)
-    if phase != .idle && phase != .listening { expect(detail.contains("「やめる」"), detail) }
-    expectEqual(phase.inAppDetail("声が聞き取れませんでした"), "声が聞き取れませんでした")
+    expect(!detail.contains("Press again"), detail)
+    expect(Catalog.japanese(detail)?.contains("もう一度押す") == false, detail)
+    // The talk screen's button ("End") by its name in each language.
+    if phase != .idle && phase != .listening {
+        expect(detail.contains("“End”"), detail)
+        expect(Catalog.japanese(detail)?.contains("「\(Catalog.japanese("End") ?? "-")」") == true, detail)
+    }
+    expectEqual(phase.inAppDetail("Could not catch your voice."), "Could not catch your voice.")
 }
-expect(TalkPhase.listening.inAppDetail(TalkPhase.listening.hint).contains("自動で送信"))
-expectEqual(TalkPhase.listening.title, "話してください")
-expectEqual(TalkPhase.preparing.title, "準備中")
-expectEqual(TalkPhase.sending.title, "送信中")
-expectEqual(TalkPhase.thinking.title, "考えています")
-expectEqual(TalkPhase.answering.title, "答えています")
+expect(TalkPhase.listening.inAppDetail(TalkPhase.listening.hint).contains("it is sent"))
+for (phase, english, japanese) in [(TalkPhase.listening, "Speak now", "話してください"), (.preparing, "Getting ready", "準備中"),
+                                   (.sending, "Sending to Muse", "送信中"), (.thinking, "Thinking", "考えています"),
+                                   (.answering, "Answering", "答えています")] {
+    expectEqual(phase.title, english)
+    expectEqual(Catalog.japanese(phase.title), japanese)
+}
 expectEqual(TalkPhase.sending.afterTranscript, .thinking)
 expectEqual(TalkPhase.answering.afterTranscript, .answering)
 expectEqual(TalkPhase.thinking.afterTranscript, .thinking)

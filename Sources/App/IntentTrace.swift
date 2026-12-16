@@ -2,7 +2,7 @@
 import AppIntents
 import Foundation
 
-/// What shortcut presses and the session around them did: intent modes, routes, why sharing or the Cardputer stopped,
+/// What shortcut presses and the session around them did: intent modes, routes, why sharing or the board stopped,
 /// audio errors. Debug builds keep the last lines in Caches/intent-trace.txt for device tests; flags, enum names, error
 /// codes and function names only, nothing from the screen.
 enum IntentTrace {

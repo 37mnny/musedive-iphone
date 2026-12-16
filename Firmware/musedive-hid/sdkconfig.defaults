@@ -1,0 +1,29 @@
+# MuseDive HID: Bluetooth mouse + keyboard and the AdvLink command service for the MuseDive iPhone app.
+# Per chip: sdkconfig.defaults.<chip> (loaded by ESP-IDF). Per board: boards/sdkconfig.board.<board>.
+
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+# iOS carries its HID host, MuseDive and every other app over one link to a peripheral, and advp_ble.c keeps
+# the state of one link.
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# = ADVP_PHONES_MAX: every enrolled phone keeps its bond.
+CONFIG_BT_NIMBLE_MAX_BONDS=4
+# One bonded phone keeps about 8 subscriptions (3 HID reports, reply, status, Service Changed, spare).
+CONFIG_BT_NIMBLE_MAX_CCCDS=24
+# Bonding with an iPhone overflowed the 4 KB host stack on the Muse SDK's HID build.
+CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=8192
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
+CONFIG_BT_NIMBLE_SVC_GAP_DEVICE_NAME="MuseDive"
+
+# One 4 MB DIO image boots on every common module of a chip (4, 8 or 16 MB; QIO or DIO flash). PSRAM stays off
+# (the default), so modules with octal or quad PSRAM boot the same image.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_hid_4mb.csv"
+
+CONFIG_ESP_TASK_WDT_PANIC=y

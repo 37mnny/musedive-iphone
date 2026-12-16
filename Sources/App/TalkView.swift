@@ -45,7 +45,7 @@ struct TalkStage: View {
     let actions: TalkActions
     @Environment(\.dynamicTypeSize) private var type
     private var listening: Bool { snapshot.phase == .listening }
-    private let stopAllNote = "画面の共有と Muse の待機も止めます"
+    private var stopAllNote: String { String(localized: "Also stops screen sharing and waiting for Muse") }
 
     var body: some View {
         GeometryReader { bounds in
@@ -62,7 +62,7 @@ struct TalkStage: View {
                     Text(snapshot.phase.inAppDetail(snapshot.detail)).font(Theme.Typography.talkDetail).foregroundStyle(.white.opacity(0.75))
                         .accessibilityIdentifier("talk-status")
                     if !snapshot.heard.isEmpty {
-                        Text("「\(snapshot.heard)」").font(.callout).foregroundStyle(.white.opacity(0.6))
+                        Text("“\(snapshot.heard)”").font(.callout).foregroundStyle(.white.opacity(0.6))
                     }
                     if !snapshot.reply.isEmpty { Text(snapshot.reply).font(Theme.Typography.talkReply) }
                     // At the largest sizes the fixed band would cover most of the screen; the note scrolls instead.
@@ -79,7 +79,7 @@ struct TalkStage: View {
                     .font(.headline)
                     if snapshot.canStopAll {
                         legend("stop all")
-                        Button("すべて止める", action: actions.stopAll)
+                        Button("Stop everything", action: actions.stopAll)
                             .buttonStyle(InstrumentKey()).font(.footnote)
                             .frame(minHeight: Theme.Size.tap).accessibilityIdentifier("talk-stop-all")
                         if !type.isAccessibilitySize { Text(stopAllNote).font(.caption) }
@@ -109,7 +109,7 @@ struct TalkStage: View {
         if listening {
             VStack(spacing: 4) {
                 legend("cancel")
-                Button(action: actions.cancel) { Text("やめる").frame(minHeight: 36) }
+                Button(action: actions.cancel) { Text("End").frame(minHeight: 36) }
                     .buttonStyle(InstrumentKey()).accessibilityIdentifier("talk-cancel")
             }
         }
@@ -117,9 +117,9 @@ struct TalkStage: View {
             legend(listening ? "send" : "cancel")
             Button(action: actions.talk) {
                 if type.isAccessibilitySize {
-                    Text(listening ? "今すぐ送る" : "やめる").lineLimit(1).minimumScaleFactor(0.75)
+                    Text(listening ? "Send now" : "End").lineLimit(1).minimumScaleFactor(0.75)
                 } else {
-                    Label(listening ? "今すぐ送る" : "やめる", systemImage: listening ? "arrow.up" : "xmark")
+                    Label(listening ? "Send now" : "End", systemImage: listening ? "arrow.up" : "xmark")
                         .frame(minWidth: 106, minHeight: 36)
                 }
             }

@@ -14,7 +14,7 @@ import Security
 final class MuseBridge: ObservableObject {
     @Published private(set) var paired = false
     @Published private(set) var connected = false
-    @Published private(set) var status = "未ペアリング"
+    @Published private(set) var status = String(localized: "Not paired")
     @Published private(set) var nodeId = "" {
         didSet { if oldValue != nodeId { invalidateCallProbe() } }
     }
@@ -77,16 +77,16 @@ final class MuseBridge: ObservableObject {
         guard let data = trimmed.data(using: .utf8),
               let parsed = try? JSONDecoder().decode(MusePairingRecord.self, from: data),
               !parsed.node_id.isEmpty, !parsed.access_token.isEmpty, !parsed.refresh_token.isEmpty else {
-            return "ペアリング JSON の形式が正しくありません"
+            return String(localized: "The pairing JSON is not in the right format")
         }
         guard saveToKeychain(parsed) else {
-            return "キーチェーンへ保存できませんでした"
+            return String(localized: "Could not save to the keychain")
         }
         invalidateCallProbe()
         record = parsed
         paired = true
         nodeId = parsed.node_id
-        status = "ペアリング済み（未接続）"
+        status = String(localized: "Paired (not connected)")
         return nil
     }
 
@@ -97,7 +97,7 @@ final class MuseBridge: ObservableObject {
         record = nil
         paired = false
         nodeId = ""
-        status = "未ペアリング"
+        status = String(localized: "Not paired")
     }
 
     private static var keychainQuery: [String: Any] {
@@ -119,7 +119,7 @@ final class MuseBridge: ObservableObject {
             record = parsed
             paired = true
             nodeId = parsed.node_id
-            status = "ペアリング済み（未接続）"
+            status = String(localized: "Paired (not connected)")
         }
     }
 
@@ -159,7 +159,7 @@ final class MuseBridge: ObservableObject {
         activeSession?.close()
         activeSession = nil
         connected = false
-        if paired { status = "ペアリング済み（未接続）" }
+        if paired { status = String(localized: "Paired (not connected)") }
     }
 
     /// Uploads a file (such as a full-resolution JPEG screenshot) into the user's Muse VM filesystem
@@ -174,17 +174,17 @@ final class MuseBridge: ObservableObject {
         var backoff: Double = 2
         while !Task.isCancelled {
             guard var current = record else {
-                status = "未ペアリング"
+                status = String(localized: "Not paired")
                 connected = false
                 runTask = nil
                 return
             }
-            status = "Muse VM を確認中..."
+            status = String(localized: "Checking the Muse VM…")
             let (vms, httpStatus) = await fetchVMs(for: current)
             if Task.isCancelled { break }
 
             if httpStatus == 401 {
-                status = "トークンを更新中..."
+                status = String(localized: "Renewing the token…")
                 if let refreshed = await refreshToken(for: current) {
                     current.access_token = refreshed.accessToken
                     current.refresh_token = refreshed.refreshToken
@@ -192,7 +192,7 @@ final class MuseBridge: ObservableObject {
                     _ = saveToKeychain(current)
                     continue
                 } else {
-                    status = "トークン期限切れ。再ペアリングが必要です"
+                    status = String(localized: "The token has expired. Pair again.")
                     connected = false
                     break
                 }
@@ -205,14 +205,14 @@ final class MuseBridge: ObservableObject {
             }
             #endif
             guard let selected = MuseVMSelector.select(from: vms, preferred: current.preferred_vm_id) else {
-                status = "Muse VM に接続できません（再試行待ち）"
+                status = String(localized: "Cannot connect to the Muse VM (retrying soon)")
                 connected = false
                 try? await Task.sleep(for: .seconds(backoff))
                 backoff = min(backoff * 2, 20)
                 continue
             }
 
-            status = "Muse に接続中 (\(selected.sessionId))..."
+            status = String(localized: "Connecting to Muse (\(selected.sessionId))…")
             let session = ActiveNoiseSession(
                 noiseHost: MuseServerHosts.noiseHost(current.noise_host),
                 vmId: selected.sessionId,
@@ -222,7 +222,7 @@ final class MuseBridge: ObservableObject {
                 guide: Self.deviceGuide,
                 onRegistered: { [weak self] in
                     self?.connected = true
-                    self?.status = "Muse に接続済み（指示待ち）"
+                    self?.status = String(localized: "Connected to Muse (waiting for instructions)")
                 },
                 onInvoke: { [weak self] command, params in
                     guard let self else { return ["ok": false, "error": "session closed"] }
@@ -242,17 +242,17 @@ final class MuseBridge: ObservableObject {
             switch outcome {
             case .unpaired:
                 forget()
-                status = "Muse 側からデバイスが解除されました"
+                status = String(localized: "Muse removed this device")
                 return
             case .authRejected:
                 backoff = 2
-                status = "認証を再取得します..."
+                status = String(localized: "Signing in again…")
             case .forbidden:
-                status = "Muse から拒否されました（再試行待ち）"
+                status = String(localized: "Muse refused (retrying soon)")
                 try? await Task.sleep(for: .seconds(backoff))
                 backoff = min(backoff * 2, 20)
             case .closed(let reason):
-                status = "切断 (\(reason))・再接続します..."
+                status = String(localized: "Disconnected (\(reason)), reconnecting…")
                 try? await Task.sleep(for: .seconds(backoff))
                 backoff = min(backoff * 2, 20)
             }
@@ -429,7 +429,7 @@ final class MuseBridge: ObservableObject {
                 "timeout_ms": 120000,
             ],
             "device.health": [
-                "description": "Report iPhone Adv Pilot status: Cardputer Bluetooth HID, ScreenCaptureKit, pointer calibration, and screen dimensions.",
+                "description": "Report iPhone MuseDive status: the ESP32 board's Bluetooth HID, ScreenCaptureKit, pointer calibration, and screen dimensions.",
                 "required": [String: Any](),
                 "optional": [String: Any](),
                 "timeout_ms": 15000,
@@ -453,7 +453,7 @@ final class MuseBridge: ObservableObject {
     static let deviceGuide = """
     # Adv Pilot iPhone Controller
 
-    This gadget is the MuseDive app (MuseDive for iPhone) running directly on the user's iPhone. It captures the iPhone's live screen via ScreenCaptureKit and operates any app on the iPhone through a paired Cardputer Bluetooth mouse and keyboard.
+    This gadget is the MuseDive app (MuseDive for iPhone) running directly on the user's iPhone. It captures the iPhone's live screen via ScreenCaptureKit and operates any app on the iPhone through a paired ESP32 board (Cardputer, Stack-chan, or another board running the MuseDive firmware) acting as a Bluetooth mouse and keyboard.
 
     ## How to operate any app (Observe -> Act -> Verify)
 
@@ -468,7 +468,7 @@ final class MuseBridge: ObservableObject {
     ## Notes
     - When top_hidden=true, the top 19% may contain a banner. OCR omits that strip and the JPEG remains unchanged. A `phone.tap` label found only there waits for the banner to go, then taps.
     - Screen coordinates are logical points with origin `(0, 0)` at top-left (typically `390 x 844`).
-    - Commands require the MuseDive app to be actively waiting (ScreenCaptureKit sharing on and Cardputer HID connected). Call `device.health` if an action reports not ready.
+    - Commands require the MuseDive app to be actively waiting (ScreenCaptureKit sharing on and the ESP32 board's HID connected). Call `device.health` if an action reports not ready.
     - Never assume a previous screen layout is still open; apps reopen wherever they were left.
     """
 }
