@@ -23,7 +23,16 @@
 
 export const STRINGS = Object.freeze({
   en: Object.freeze({
-    "page.title": "MuseDive board installer",
+    "page.title": "MuseDive for iPhone",
+    "hero.play": "Play concept demo",
+    "hero.install": "Board setup",
+    "hero.demo": "Concept demo · 48 seconds · Rendered animation",
+    "hero.head": "One tap. Then just ask.",
+    "hero.copy": "Tap AssistiveTouch and ask Muse to find a photo. Follow the cursor as Muse opens Photos, finds the shot and brings up AirDrop.",
+    "hero.needs": "You’ll need an iPhone running iOS 27 or later, a Muse account, a Bluetooth ESP32 board and a Mac for setup. Voice requires Muse calling access.",
+    "hero.start": "Get started on GitHub",
+    "hero.flash": "Install firmware ↓",
+    "hero.board": "Set up your board",
     "page.lede": "Turn an ESP32 board with Bluetooth into the mouse and keyboard the MuseDive iPhone app drives. Install it from Chrome or Edge on a desktop computer.",
     "lang.label": "Language",
 
@@ -92,7 +101,16 @@ export const STRINGS = Object.freeze({
     "footer.source": "Firmware source:",
   }),
   ja: Object.freeze({
-    "page.title": "MuseDive 基板インストーラー",
+    "page.title": "MuseDive で iPhone を操作",
+    "hero.play": "コンセプトデモを再生",
+    "hero.install": "ボード設定",
+    "hero.demo": "コンセプトデモ · 48秒 · CGによる操作イメージ",
+    "hero.head": "ワンタップで、あとは話すだけ。",
+    "hero.copy": "AssistiveTouchをタップして「ラテの写真を探して」とひと言。Museがカーソルを動かし、写真アプリを開いて画像を探し、AirDropで共有するまでを動画でご覧ください。",
+    "hero.needs": "iOS 27以降のiPhone、Museアカウント、Bluetooth対応ESP32ボード、初期設定用のMacが必要です。音声操作にはMuseの通話機能が必要です。",
+    "hero.start": "GitHubで始める",
+    "hero.flash": "ファームウェアを書き込む ↓",
+    "hero.board": "ボードをセットアップ",
     "page.lede": "Bluetooth 付きの ESP32 基板を、MuseDive の iPhone アプリが動かすマウスとキーボードにします。パソコンの Chrome か Edge からインストールします。",
     "lang.label": "表示言語",
 

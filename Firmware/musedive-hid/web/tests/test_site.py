@@ -136,6 +136,9 @@ class Site(unittest.TestCase):
         assemble_site.assemble(self.site, self.builds, "https://example.invalid/repo", "0123456789abcdef")
         page = (self.site / "index.html").read_text()
         self.assertTrue((self.site / "firmware" / "manifest.json").is_file())
+        for lang in ("en", "ja"):
+            for asset in (f"demo-{lang}.mp4", f"poster-{lang}.jpg"):
+                self.assertEqual((self.site / asset).stat().st_size, (WEB / asset).stat().st_size)
         links = re.findall(r'href="(licenses/[^"]+)"', page)
         self.assertGreaterEqual(len(links), 14)
         for link in links:

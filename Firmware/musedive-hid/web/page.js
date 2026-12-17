@@ -47,8 +47,29 @@ try {
 const statuses = new Map();   // status element -> [message, kind]
 const redraws = [];
 initLanguage({ storage, languages: navigator.languages ?? [navigator.language] });
+const film = document.querySelector("video");
+const play = document.querySelector(".play");
+function showPoster() {
+  film.controls = false;
+  play.hidden = false;
+}
+play.addEventListener("click", () => {
+  play.hidden = true;
+  film.controls = true;
+  film.play().catch(() => { film.controls = true; });
+});
+film.addEventListener("ended", showPoster);
+showPoster();
 const redraw = () => {
   translatePage(document);
+  const lang = language();
+  if (film.getAttribute("src") !== `demo-${lang}.mp4`) {
+    showPoster();
+    film.poster = `poster-${lang}.jpg`;
+    film.src = `demo-${lang}.mp4`;
+  }
+  document.querySelector(".start").href = "https://github.com/notef-neighbor/musedive-iphone" +
+    (lang === "ja" ? "/blob/main/README.ja.md" : "#get-started");
   for (const [el, [text]] of statuses) el.textContent = render(text);
   for (const fn of redraws) fn();
 };

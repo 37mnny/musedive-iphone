@@ -75,6 +75,9 @@ def assemble(site, builds, source=None, commit=None):
     clear(site)
     for f in page_files():
         shutil.copy2(f, site / f.name)
+    for lang in ("en", "ja"):
+        for asset in (f"demo-{lang}.mp4", f"poster-{lang}.jpg"):
+            shutil.copy2(WEB / asset, site / asset)
     shutil.copytree(VENDOR, site / "vendor" / "esp-web-tools", ignore=shutil.ignore_patterns("README.md", ".gitattributes"))
     manifest = make_manifest(site / "firmware", NAME, builds)
 

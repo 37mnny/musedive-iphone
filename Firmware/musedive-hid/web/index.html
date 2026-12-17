@@ -21,7 +21,12 @@ Modified for MuseDive HID: one firmware for every chip, with the steps around it
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>MuseDive board installer</title>
+  <title>MuseDive for iPhone</title>
+  <meta name="description" content="Watch Muse navigate iPhone apps by voice. Explore the concept film, build the iOS app and set up your Bluetooth board.">
+  <meta property="og:title" content="MuseDive for iPhone">
+  <meta property="og:description" content="You speak. Muse controls your iPhone. Watch the 48-second concept demo.">
+  <meta property="og:image" content="https://notef-neighbor.github.io/musedive-iphone/poster-en.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Scripts come only from this site: the page drives the board over Web
        Serial. Styles: the page's own and ESP Web Tools' components. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -104,17 +109,75 @@ Modified for MuseDive HID: one firmware for every chip, with the steps around it
       background: var(--card); color: var(--muted);
     }
     .lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+    body { padding: 0; }
+    main { max-width: none; }
+    .launch { background: radial-gradient(ellipse at 80% 62%, #462619, transparent 52%), #090909; color: #fff; padding: 0 5vw 4rem; }
+    .launch a { color: inherit; text-decoration: none; }
+    .launch a:hover { text-decoration: underline; }
+    .page-head, figure, .intro { max-width: 1100px; margin: auto; }
+    .page-head { align-items: center; padding: 1.4rem 0; }
+    .page-head h1 { font-size: clamp(1rem,2vw,1.4rem); letter-spacing: -.04em; margin: 0; }
+    .page-head h1::before { content: ""; display: inline-block; width: 1.4em; height: .95em; vertical-align: -.05em; margin-right: .45em; background: #ff985c; clip-path: polygon(0 37%,10% 37%,10% 63%,0 63%,0 37%,22% 37%,22% 16%,32% 16%,32% 84%,22% 84%,22% 50%,44% 50%,44% 0,56% 0,56% 100%,44% 100%,44% 50%,68% 50%,68% 16%,78% 16%,78% 84%,68% 84%,68% 50%,90% 50%,90% 37%,100% 37%,100% 63%,90% 63%,90% 50%,0 50%); }
+    .page-head a { font-size: .9rem; font-weight: 600; }
+    .lang { margin: 0; border-color: #444; border-radius: 2rem; }
+    .lang button { color: #ddd; background: #151515; min-height: 2.25rem; }
+    .lang button[aria-pressed="true"] { background: #fff; color: #111; }
+    video { display: block; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 1.2rem; box-shadow: 0 0 0 1px #ffffff24; }
+    .player { position: relative; }
+    .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); border: 1px solid #ffbd95; background: #ffa16c; width: clamp(3rem,6vw,5rem); aspect-ratio: 1; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 28px #0006; }
+    .play::after { content: ""; display: block; margin: auto; width: 32%; aspect-ratio: .88; background: #180c04; clip-path: polygon(12% 0,100% 50%,12% 100%); }
+    .play:hover { background: #ffc49e; }
+    figcaption { color: #c8bfb9; font-size: .84rem; padding: .85rem 0; }
+    .intro { padding-top: 2.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+    .intro h2 { font-size: clamp(2rem,4vw,3.8rem); letter-spacing: -.05em; line-height: 1.12; margin: 0; text-wrap: balance; }
+    .intro p { color: #dedad8; line-height: 1.7; margin: 0 0 1.3rem; }
+    .intro nav { display: flex; align-items: center; gap: 1.4rem; font-weight: 600; flex-wrap: wrap; }
+    .intro .start { background: #ffa16c; padding: .75rem 1.2rem; border-radius: 2rem; color: #17100d; }
+    #installer { max-width: 43rem; padding: 4rem 1.25rem; margin: auto; overflow-wrap: anywhere; }
+    #installer > h2 { margin: 0 0 .5rem; font-size: 2rem; letter-spacing: -.035em; }
+    @media (max-width: 680px) {
+      .intro { grid-template-columns: auto; gap: 1rem; padding-top: 1.4rem; }
+      .page-head { gap: .5rem; padding: 1rem 0; }
+      .page-head a { display: none; }
+      .launch { padding-bottom: 2.5rem; }
+      video { border-radius: .65rem; }
+      #installer { padding-top: 2.5rem; }
+      .card { padding: 1rem; }
+    }
   </style>
 </head>
 <body>
   <main>
+    <div class="launch">
     <header class="page-head">
-      <h1 data-i18n="page.title">MuseDive board installer</h1>
+      <h1 data-i18n="page.title">MuseDive for iPhone</h1>
+      <a href="#installer" data-i18n="hero.install">Board setup</a>
       <div class="lang" role="group" aria-label="Language" data-i18n-label="lang.label">
         <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
       </div>
     </header>
+    <figure>
+      <div class="player">
+        <video controls playsinline preload="none" poster="poster-en.jpg" src="demo-en.mp4" aria-describedby="film-caption"></video>
+        <button hidden type="button" class="play" aria-label="Play concept demo" data-i18n-label="hero.play"></button>
+      </div>
+      <figcaption id="film-caption" data-i18n="hero.demo">Concept demo · 48 seconds · Rendered animation</figcaption>
+    </figure>
+    <section class="intro">
+      <h2 data-i18n="hero.head">One tap. Then just ask.</h2>
+      <div>
+        <p data-i18n="hero.copy">Tap AssistiveTouch and ask Muse to find a photo. Follow the cursor as Muse opens Photos, finds the shot and brings up AirDrop.</p>
+        <p data-i18n="hero.needs">You’ll need an iPhone running iOS 27 or later, a Muse account, a Bluetooth ESP32 board and a Mac for setup. Voice requires Muse calling access.</p>
+        <nav>
+          <a class="start" href="https://github.com/notef-neighbor/musedive-iphone#get-started" data-i18n="hero.start">Get started on GitHub</a>
+          <a href="#installer" data-i18n="hero.flash">Install firmware ↓</a>
+        </nav>
+      </div>
+    </section>
+    </div>
+    <section id="installer">
+    <h2 data-i18n="hero.board">Set up your board</h2>
     <p class="lede" data-i18n="page.lede">Turn an ESP32 board with Bluetooth into the mouse and keyboard the MuseDive iPhone app drives. Install it from Chrome or Edge on a desktop computer.</p>
     <noscript>
       <p class="warning" lang="en">This installer needs JavaScript. Turn it on and use Chrome or Edge on a desktop computer.</p>
@@ -220,6 +283,7 @@ Modified for MuseDive HID: one firmware for every chip, with the steps around it
     <footer class="note" id="source-row" hidden>
       <span data-i18n="footer.source">Firmware source:</span> <a id="source" href="#">main</a>
     </footer>
+    </section>
   </main>
 </body>
 </html>
