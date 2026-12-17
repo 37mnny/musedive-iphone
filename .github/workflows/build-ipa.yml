@@ -1,0 +1,62 @@
+name: Build unsigned IPA
+
+# Mac を持っていない人向け: 署名なしのアプリ (IPA) を作って成果物に置く。
+# 署名と iPhone への転送は、ダウンロードした IPA を Windows の Sideloadly などに渡して行う。
+# 手で実行したときだけ動く。秘密は使わない。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27 (iOS 27 SDK)
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
+          [ -n "$xcode" ] || { echo "この実行環境に Xcode 27 がありません" >&2; exit 1; }
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - name: Fetch the avatar renderer
+        run: bash Scripts/fetch-muse-pixel.sh
+
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project AdvPilot.xcodeproj -scheme AdvPilot -configuration Debug \
+            -destination generic/platform=iOS -derivedDataPath build/app \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)"
+
+      - name: Package IPA
+        run: |
+          app=build/app/Build/Products/Debug-iphoneos/AdvPilot.app
+          [ -d "$app/PlugIns/AgentFlickKeyboard.appex" ] || { echo "キーボード拡張が入っていません" >&2; exit 1; }
+          ls "$app/PlugIns"
+          mkdir Payload && cp -R "$app" Payload/
+          zip -qry MuseDive-unsigned.ipa Payload
+          ls -lh MuseDive-unsigned.ipa
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MuseDive-unsigned-ipa
+          path: MuseDive-unsigned.ipa
+          retention-days: 7
+
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7
