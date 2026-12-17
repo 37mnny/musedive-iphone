@@ -53,16 +53,28 @@ function showPoster() {
   film.controls = false;
   play.hidden = false;
 }
-play.addEventListener("click", () => {
+function playFilm() {
   play.hidden = true;
   film.controls = true;
   film.play().catch(() => { film.controls = true; });
-});
+}
+play.addEventListener("click", playFilm);
+for (const button of document.querySelectorAll("[data-scene]")) {
+  button.addEventListener("click", () => {
+    film.currentTime = Number(button.dataset.scene);
+    film.scrollIntoView({block: "center"});
+    playFilm();
+    film.focus({preventScroll: true});
+  });
+}
 film.addEventListener("ended", showPoster);
 showPoster();
 const redraw = () => {
   translatePage(document);
   const lang = language();
+  for (const image of document.querySelectorAll("[data-phone]")) {
+    image.src = `${image.dataset.phone}-${lang}.webp`;
+  }
   if (film.getAttribute("src") !== `demo-${lang}.mp4`) {
     showPoster();
     film.poster = `poster-${lang}.jpg`;

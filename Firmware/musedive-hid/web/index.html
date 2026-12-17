@@ -144,6 +144,53 @@ Modified for MuseDive HID: one firmware for every chip, with the steps around it
       #installer { padding-top: 2.5rem; }
       .card { padding: 1rem; }
     }
+    .launch:first-child { padding-bottom: 1rem; background: #090909; }
+    .story { background: white; color: #18181b; text-align: center; }
+    .story h2 { margin: 0; letter-spacing: -.055em; font-size: clamp(2.1rem,4vw,4rem); line-height: 1.1; text-wrap: balance; }
+    .story h2:lang(ja) { letter-spacing: -.04em; line-height: 1.28; word-break: auto-phrase; }
+    .story h2 span { display: block; }
+    .story p { max-width: 33em; margin: 1.3rem auto; font-size: clamp(1rem,1.5vw,1.3rem); font-weight: 500; line-height: 1.55; text-wrap: pretty; }
+    .story button { background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: .65rem 1.2rem; border: 1px solid currentColor; border-radius: 2rem; }
+    .story button::before { content: ""; display: inline-block; border: .35em solid transparent; border-left: .55em solid; margin-right: .3em; }
+    .story button:hover { background: #8882; }
+    .story img { display: block; height: auto; filter: drop-shadow(0 15px 20px #0002); }
+    .listen { background: radial-gradient(ellipse 65% 55% at 50% 106%, #fc9452, #4b2315 53%, transparent), #090909; color: white; padding: clamp(4rem,8vw,9rem) 6vw 0; overflow: hidden; }
+    .listen .eyebrow { font-size: .88rem; font-weight: 600; color: #ffac80; margin: 0 auto 1.5rem; }
+    .listen h2 { font-size: clamp(3.2rem,7.6vw,7.4rem); line-height: 1; }
+    .listen h2 span+span { color: #ffa672; }
+    .listen p { color: #cdcdcf; }
+    .listen img { width: min(92%,540px); margin: 3.5rem auto 0; height: min(59vw,393px); object-fit: cover; object-position: top; }
+    .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; text-align: left; max-width: 1300px; padding: clamp(5rem,10vw,10rem) 5vw; margin: auto; }
+    .photos h2 { font-size: clamp(1.8rem,3.1vw,3rem); }
+    .photos h2 span+span { color: #966138; margin-top: .2em; }
+    .listen h2:lang(ja) { font-size: clamp(2rem, 10.4vw, 6rem); }
+    .photos h2:lang(ja) { font-size: min(2.75vw, 2.6rem); }
+    .photos p { margin-left: 0; color: #58585c; }
+    .pair { display: flex; justify-content: center; padding: 6% 0; }
+    .pair img { width: 51%; }
+    .pair img:first-child { transform: translateY(-6%) rotate(-6deg); }
+    .pair img+img { margin-left: -9%; transform: translateY(6%) rotate(6deg); }
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; max-width: 1440px; padding: 0 2vw 2vw; margin: auto; }
+    .duo section { padding: clamp(3rem,5vw,6rem) 3vw 0; border-radius: 2rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+    .ride { background: linear-gradient(155deg,#fff1e3,#ecc6a9); }
+    .chat { background: linear-gradient(155deg,#e6f6fb,#a5d3df); }
+    .duo h2 { font-size: clamp(2rem,3.3vw,3.6rem); max-width: 14em; }
+    .duo p { max-width: 24em; margin-bottom: 1.6rem; }
+    .duo button { margin-top: auto; }
+    .duo img { width: min(74%,320px); margin: 3rem auto 0; }
+    .duo section::after { content: ""; margin-top: -29%; }
+    .setup { padding-top: 3rem; }
+    @media (max-width: 760px) {
+      .photos, .duo { grid-template-columns: 1fr; }
+      .photos { text-align: center; gap: 3.5rem; padding: 4.5rem 6vw; }
+      .listen h2:lang(ja) { font-size: clamp(2rem, 10.4vw, 6rem); }
+    .photos h2:lang(ja) { font-size: min(2.75vw, 2.6rem); }
+    .photos p { margin-left: auto; }
+      .pair { order: 1; width: min(92%,430px); margin: auto; }
+      .duo { padding: 0 4vw 4vw; gap: 4vw; }
+      .duo section { padding-inline: 6vw; border-radius: 1.4rem; }
+      .setup { padding-top: 1.5rem; }
+    }
   </style>
 </head>
 <body>
@@ -164,10 +211,42 @@ Modified for MuseDive HID: one firmware for every chip, with the steps around it
       </div>
       <figcaption id="film-caption" data-i18n="hero.demo">Concept demo · 48 seconds · Rendered animation</figcaption>
     </figure>
+    </div>
+    <div class="story">
+      <section class="listen">
+        <p class="eyebrow" data-i18n="hero.concept">Scenes from the concept film</p>
+        <h2><span data-i18n="hero.head">One tap.</span><span data-i18n="hero.ask">Then just ask.</span></h2>
+        <p data-i18n="hero.copy">Tap AssistiveTouch. Muse appears at the top of your screen, ready to listen. Tell it what you need and watch the cursor take it from there.</p>
+        <button type="button" data-scene="2" data-i18n="hero.watch">Play this scene</button>
+        <img data-phone="listen" src="listen-en.webp" loading="lazy" width="468" height="974" alt="">
+      </section>
+      <section class="photos">
+        <div class="pair"><img data-phone="photo" src="photo-en.webp" loading="lazy" width="468" height="974" alt=""><img data-phone="send" src="send-en.webp" loading="lazy" width="468" height="974" alt=""></div>
+        <div>
+          <h2><span data-i18n="hero.photo">“Find that latte photo.”</span><span data-i18n="hero.send">“AirDrop it to my Mac.”</span></h2>
+          <p data-i18n="hero.detail">Muse opens Photos and finds the shot. With your next few words, it opens the share sheet and picks your Mac.</p>
+          <button type="button" data-scene="13" data-i18n="hero.watch">Play this scene</button>
+        </div>
+      </section>
+      <div class="duo">
+        <section class="ride">
+          <h2 data-i18n="hero.ride">“Get me a ride home.”</h2>
+          <p data-i18n="hero.rideText">From the Home Screen to a choice of rides. Follow Muse to the map and compare fares.</p>
+          <button type="button" data-scene="5" data-i18n="hero.watch">Play this scene</button>
+          <img data-phone="ride" src="ride-en.webp" loading="lazy" width="468" height="974" alt="">
+        </section>
+        <section class="chat">
+          <h2 data-i18n="hero.chat">“Tell them I’m on my way.”</h2>
+          <p data-i18n="hero.chatText">Muse opens Messages, finds the conversation and sends your reply.</p>
+          <button type="button" data-scene="29" data-i18n="hero.watch">Play this scene</button>
+          <img data-phone="chat" src="chat-en.webp" loading="lazy" width="468" height="974" alt="">
+        </section>
+      </div>
+    </div>
+    <div class="launch setup">
     <section class="intro">
-      <h2 data-i18n="hero.head">One tap. Then just ask.</h2>
+      <h2 data-i18n="hero.try">Try MuseDive.</h2>
       <div>
-        <p data-i18n="hero.copy">Tap AssistiveTouch and ask Muse to find a photo. Follow the cursor as Muse opens Photos, finds the shot and brings up AirDrop.</p>
         <p data-i18n="hero.needs">You’ll need an iPhone running iOS 27 or later, a Muse account, a Bluetooth ESP32 board and a Mac for setup. Voice requires Muse calling access.</p>
         <nav>
           <a class="start" href="https://github.com/notef-neighbor/musedive-iphone#get-started" data-i18n="hero.start">Get started on GitHub</a>

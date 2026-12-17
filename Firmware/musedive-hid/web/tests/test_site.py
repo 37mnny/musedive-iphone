@@ -137,7 +137,8 @@ class Site(unittest.TestCase):
         page = (self.site / "index.html").read_text()
         self.assertTrue((self.site / "firmware" / "manifest.json").is_file())
         for lang in ("en", "ja"):
-            for asset in (f"demo-{lang}.mp4", f"poster-{lang}.jpg"):
+            for asset in (f"demo-{lang}.mp4", f"poster-{lang}.jpg",
+                      *(f"{scene}-{lang}.webp" for scene in ("listen", "ride", "photo", "send", "chat"))):
                 self.assertEqual((self.site / asset).stat().st_size, (WEB / asset).stat().st_size)
         links = re.findall(r'href="(licenses/[^"]+)"', page)
         self.assertGreaterEqual(len(links), 14)
