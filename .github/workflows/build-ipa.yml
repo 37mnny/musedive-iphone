@@ -8,9 +8,9 @@ on:
     inputs:
       runner:
         description: macOS runner label
-        default: macos-26-intel
+        default: xcode-27
         type: choice
-        options: [macos-26-intel, macos-26, macos-latest]
+        options: [xcode-27, xcode-27-xlarge]
 
 permissions:
   contents: read
@@ -29,8 +29,8 @@ jobs:
         run: |
           ls -d /Applications/Xcode*.app
           xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
-          [ -n "$xcode" ] || { echo "この実行環境に Xcode 27 がありません" >&2; exit 1; }
-          sudo xcode-select -s "$xcode"
+          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode"; fi
+          xcodebuild -version | grep -E "^Xcode (2[7-9]|[3-9][0-9])" || { echo "Xcode 27 以降がありません" >&2; exit 1; }
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos
 
