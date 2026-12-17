@@ -5,6 +5,12 @@ name: Build unsigned IPA
 # 手で実行したときだけ動く。秘密は使わない。
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner label
+        default: macos-26-intel
+        type: choice
+        options: [macos-26-intel, macos-26, macos-latest]
 
 permissions:
   contents: read
@@ -12,7 +18,7 @@ permissions:
 jobs:
   build:
     name: Build (unsigned)
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
